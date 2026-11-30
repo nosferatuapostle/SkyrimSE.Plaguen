@@ -145,7 +145,6 @@ if (MSVC)
 	target_compile_options(
 		${PROJECT_NAME}
 		PRIVATE
-			/std:c17
       
 			/sdl	# Enable Additional Security Checks
 			/utf-8	# Set Source and Executable character sets to UTF-8
@@ -196,9 +195,10 @@ if (MSVC)
 endif ()
 
 target_precompile_headers(
-	${PROJECT_NAME}
-	PRIVATE
-		src/PCH.h
-		src/PrismaUI_API.h,
-		src/SKSEMenuFramework.h
+    ${PROJECT_NAME}
+    PRIVATE
+        src/PCH.h
+        src/MagelightUI_API.h
+        src/PrismaUI_API.h
+        src/SKSEMenuFramework.h
 )

@@ -4,6 +4,7 @@
 #include <system_error>
 #include <SKSEMenuFramework.h>
 #include <PrismaUI_API.h>
+#include <MagelightUI_API.h>
 
 extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Query(const SKSE::QueryInterface* a_skse, SKSE::PluginInfo* a_info)
 {
@@ -62,9 +63,12 @@ namespace RE
 	}
 }
 
-RE::GameSettingCollection* GSC = RE::GameSettingCollection::GetSingleton();
+namespace
+{
+	RE::GameSettingCollection* GSC = RE::GameSettingCollection::GetSingleton();
+}
 
-namespace FormLookup
+namespace
 {
 	struct Key
 	{
@@ -97,79 +101,44 @@ namespace Plugin
 {
 	inline constexpr std::string_view kSkyrim = "Skyrim.esm";
 	inline constexpr std::string_view kDawnguard = "Dawnguard.esm";
+	inline constexpr std::string_view kPlaguen = "Plaguen.esp";
 }
 
-namespace FormIDKeys
+namespace K
 {
-	namespace MGEF
-	{
-		inline constexpr FormLookup::Key kWarriorStone{ 0x000E5F4B, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kMageStone{ 0x000E5F48, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kThiefStone{ 0x000E5F44, Plugin::kSkyrim };
-	}
-
 	namespace RACE
 	{
-		inline constexpr FormLookup::Key kArgonian{ 0x13740, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kBreton{ 0x13741, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kDarkElf{ 0x13742, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kHighElf{ 0x13743, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kImperial{ 0x13744, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kKhajiit{ 0x13745, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kNord{ 0x13746, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kOrc{ 0x13747, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kRedguard{ 0x13748, Plugin::kSkyrim };
-		inline constexpr FormLookup::Key kWoodElf{ 0x13749, Plugin::kSkyrim };
+		inline constexpr Key kArgonian{ 0x13740, Plugin::kSkyrim };
+		inline constexpr Key kBreton{ 0x13741, Plugin::kSkyrim };
+		inline constexpr Key kDarkElf{ 0x13742, Plugin::kSkyrim };
+		inline constexpr Key kHighElf{ 0x13743, Plugin::kSkyrim };
+		inline constexpr Key kImperial{ 0x13744, Plugin::kSkyrim };
+		inline constexpr Key kKhajiit{ 0x13745, Plugin::kSkyrim };
+		inline constexpr Key kNord{ 0x13746, Plugin::kSkyrim };
+		inline constexpr Key kOrc{ 0x13747, Plugin::kSkyrim };
+		inline constexpr Key kRedguard{ 0x13748, Plugin::kSkyrim };
+		inline constexpr Key kWoodElf{ 0x13749, Plugin::kSkyrim };
 
-		inline constexpr FormLookup::Key kArgonianVampire{ 0x8883a, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kBretonVampire{ 0x8883c, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kDarkElfVampire{ 0x8883d, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kHighElfVampire{ 0x88840, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kImperialVampire{ 0x88844, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kKhajiitVampire{ 0x88845, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kNordVampire{ 0x88794, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kOrcVampire{ 0xa82b9, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kRedguardVampire{ 0x88846, Plugin::kDawnguard };
-		inline constexpr FormLookup::Key kWoodElfVampire{ 0x88884, Plugin::kDawnguard };
+		inline constexpr Key kArgonianVampire{ 0x8883a, Plugin::kSkyrim };
+		inline constexpr Key kBretonVampire{ 0x8883c, Plugin::kSkyrim };
+		inline constexpr Key kDarkElfVampire{ 0x8883d, Plugin::kSkyrim };
+		inline constexpr Key kHighElfVampire{ 0x88840, Plugin::kSkyrim };
+		inline constexpr Key kImperialVampire{ 0x88844, Plugin::kSkyrim };
+		inline constexpr Key kKhajiitVampire{ 0x88845, Plugin::kSkyrim };
+		inline constexpr Key kNordVampire{ 0x88794, Plugin::kSkyrim };
+		inline constexpr Key kOrcVampire{ 0xa82b9, Plugin::kSkyrim };
+		inline constexpr Key kRedguardVampire{ 0x88846, Plugin::kSkyrim };
+		inline constexpr Key kWoodElfVampire{ 0x88884, Plugin::kSkyrim };
 	}
-	
-	//inline constexpr RE::FormID RACE_ARGONIAN = 79680;
-	//inline constexpr RE::FormID RACE_BRETON = 79681;
-	//inline constexpr RE::FormID RACE_DARKELF = 79682;
-	//inline constexpr RE::FormID RACE_HIGHELF = 79683;
-	//inline constexpr RE::FormID RACE_IMPERIAL = 79684;
-	//inline constexpr RE::FormID RACE_KHAJIIT = 79685;
-	//inline constexpr RE::FormID RACE_NORD = 79686;
-	//inline constexpr RE::FormID RACE_ORC = 79687;
-	//inline constexpr RE::FormID RACE_REDGUARD = 79688;
-	//inline constexpr RE::FormID RACE_WOODELF = 79689;
-	//inline constexpr RE::FormID RACE_ARGONIAN_VAMPIRE = 559162;
-	//inline constexpr RE::FormID RACE_BRETON_VAMPIRE = 559164;
-	//inline constexpr RE::FormID RACE_DARKELF_VAMPIRE = 559165;
-	//inline constexpr RE::FormID RACE_HIGHELF_VAMPIRE = 559168;
-	//inline constexpr RE::FormID RACE_IMPERIAL_VAMPIRE = 559172;
-	//inline constexpr RE::FormID RACE_KHAJIIT_VAMPIRE = 559173;
-	//inline constexpr RE::FormID RACE_NORD_VAMPIRE = 558996;
-	//inline constexpr RE::FormID RACE_ORC_VAMPIRE = 688825;
-	//inline constexpr RE::FormID RACE_REDGUARD_VAMPIRE = 559174;
-	//inline constexpr RE::FormID RACE_WOODELF_VAMPIRE = 559236;
-	
-	//inline constexpr RE::FormID RACE_VAMPIRE_BEAST = 10298;
-	//inline constexpr RE::FormID RACE_WEREWOLF_BEAST = 843140;
 
-	//inline constexpr RE::FormID RACE_OLD = 425176;
-	//inline constexpr RE::FormID RACE_NORD_CHILD = 181851;
+	namespace MGEF
+	{
+		inline constexpr Key kWarriorStone{ 0xE5F4B, Plugin::kSkyrim };
+		inline constexpr Key kMageStone{ 0xE5F48, Plugin::kSkyrim };
+		inline constexpr Key kThiefStone{ 0xE5F44, Plugin::kSkyrim };
 
-	//inline constexpr RE::FormID RACE_CHICKEN = 692637;
-	//inline constexpr RE::FormID RACE_COW = 321413;
-	//inline constexpr RE::FormID RACE_DOG = 78318;
-	//inline constexpr RE::FormID RACE_RABBIT = 449689;
-	//inline constexpr RE::FormID RACE_HORSE = 910597;
-	//inline constexpr RE::FormID RACE_DEER = 450201;
-	//inline constexpr RE::FormID RACE_CRAB = 763205;
-	//inline constexpr RE::FormID RACE_WOLF = 78346;
-	//inline constexpr RE::FormID RACE_ICETROLL = 78342;
-	//inline constexpr RE::FormID RACE_GIANT = 78329;
+		inline constexpr Key kArmorHealth{ 0x1027, Plugin::kPlaguen };
+	}
 }
 
 namespace
@@ -181,46 +150,40 @@ namespace
 		float st{};
 	};
 
-	struct RaceData
-	{
-		Stats base;
-		Stats growth;
-	};
-
 	struct RaceEntry
 	{
-		FormLookup::Key key;
-		RaceData data;
+		Key key;
+		Stats data;
 	};
 
 	constexpr RaceEntry kRaceTable[] = {
-		{ FormIDKeys::RACE::kArgonian, { { 75, 75, 100 }, { 4, 2, 5 } } },
-		{ FormIDKeys::RACE::kBreton, { { 50, 110, 90 }, { 2, 5, 4 } } },
-		{ FormIDKeys::RACE::kDarkElf, { { 60, 95, 95 }, { 3, 5, 5 } } },
-		{ FormIDKeys::RACE::kHighElf, { { 50, 125, 75 }, { 2, 6, 3 } } },
-		{ FormIDKeys::RACE::kImperial, { { 70, 80, 100 }, { 3, 3, 5 } } },
-		{ FormIDKeys::RACE::kKhajiit, { { 65, 70, 115 }, { 3, 2, 6 } } },
-		{ FormIDKeys::RACE::kNord, { { 85, 60, 105 }, { 4, 2, 5 } } },
-		{ FormIDKeys::RACE::kOrc, { { 90, 50, 110 }, { 5, 1, 5 } } },
-		{ FormIDKeys::RACE::kRedguard, { { 80, 55, 115 }, { 4, 2, 5 } } },
-		{ FormIDKeys::RACE::kWoodElf, { { 55, 90, 105 }, { 2, 3, 4 } } },
+		{ K::RACE::kArgonian, { 4, 2, 5 } },
+		{ K::RACE::kBreton, { 2, 5, 4 } },
+		{ K::RACE::kDarkElf, { 3, 5, 5 } },
+		{ K::RACE::kHighElf, { 2, 6, 3 } },
+		{ K::RACE::kImperial, { 3, 3, 5 } },
+		{ K::RACE::kKhajiit, { 3, 2, 6 } },
+		{ K::RACE::kNord, { 4, 2, 5 } },
+		{ K::RACE::kOrc, { 5, 1, 5 } },
+		{ K::RACE::kRedguard, { 4, 2, 5 } },
+		{ K::RACE::kWoodElf, { 2, 3, 4 } },
 
-		{ FormIDKeys::RACE::kArgonianVampire, { { 75, 75, 100 }, { 5, 3, 6 } } },
-		{ FormIDKeys::RACE::kBretonVampire, { { 50, 110, 90 }, { 3, 6, 5 } } },
-		{ FormIDKeys::RACE::kDarkElfVampire, { { 60, 95, 95 }, { 4, 6, 6 } } },
-		{ FormIDKeys::RACE::kHighElfVampire, { { 50, 125, 75 }, { 3, 7, 4 } } },
-		{ FormIDKeys::RACE::kImperialVampire, { { 70, 80, 100 }, { 4, 4, 6 } } },
-		{ FormIDKeys::RACE::kKhajiitVampire, { { 65, 70, 115 }, { 4, 3, 7 } } },
-		{ FormIDKeys::RACE::kNordVampire, { { 85, 60, 105 }, { 5, 3, 6 } } },
-		{ FormIDKeys::RACE::kOrcVampire, { { 90, 50, 110 }, { 6, 2, 6 } } },
-		{ FormIDKeys::RACE::kRedguardVampire, { { 80, 55, 115 }, { 5, 3, 6 } } },
-		{ FormIDKeys::RACE::kWoodElfVampire, { { 55, 90, 105 }, { 3, 4, 5 } } },
+		{ K::RACE::kArgonianVampire, { 5, 3, 6 } },
+		{ K::RACE::kBretonVampire, { 3, 6, 5 } },
+		{ K::RACE::kDarkElfVampire, { 4, 6, 6 } },
+		{ K::RACE::kHighElfVampire, { 3, 7, 4 } },
+		{ K::RACE::kImperialVampire, { 4, 4, 6 } },
+		{ K::RACE::kKhajiitVampire, { 4, 3, 7 } },
+		{ K::RACE::kNordVampire, { 5, 3, 6 } },
+		{ K::RACE::kOrcVampire, { 6, 2, 6 } },
+		{ K::RACE::kRedguardVampire, { 5, 3, 6 } },
+		{ K::RACE::kWoodElfVampire, { 3, 4, 5 } },
 	};
 
-	bool TryGetBaseValues(RE::TESRace* race, RaceData& outData)
+	bool TryGetRaceStats(RE::TESRace* race, Stats& outData)
 	{
 		for (const auto& entry : kRaceTable) {
-			auto r = FormLookup::Get<RE::TESRace>(entry.key);
+			auto r = Get<RE::TESRace>(entry.key);
 			if (r == race) {
 				outData = entry.data;
 				return true;
@@ -230,37 +193,85 @@ namespace
 		return false;
 	}
 
-	void UpdateValues(RE::Actor* actor, const std::string debugMessage = "")
+	void RecalculateEffectMagnitude(RE::Actor* actor, RE::EffectSetting* mgef, float newValue = 0.0f)
 	{
-		RaceData data;
-		if (!TryGetBaseValues(actor->race, data)) {
+		RE::ActiveEffect* existingEffect = nullptr;
+
+		if (auto* effects = actor->GetActiveEffectList()) {
+			for (auto* effect : *effects) {
+				if (!effect || effect->GetBaseObject() != mgef || effect->flags.any(RE::ActiveEffect::Flag::kDispelled)) {
+					continue;
+				}
+
+				existingEffect = effect;
+				break;
+			}
+		}
+
+		if (existingEffect) {
+			auto* valueEffect = skyrim_cast<RE::ValueModifierEffect*>(existingEffect);
+
+			if (!valueEffect || valueEffect->actorValue != RE::ActorValue::kHealth || !std::isfinite(valueEffect->value)) {
+				SKSE::log::error("[RecalculateEffectMagnitude] Invalid active effect!");
+			} else {
+				const float delta = newValue - existingEffect->magnitude;
+
+				SKSE::log::info("[RecalculateEffectMagnitude] delta = {}, to {}", delta, actor->GetDisplayFullName());
+
+				if (std::abs(delta) > 0.001f) {
+					valueEffect->ModifyActorValue(actor, delta, RE::ActorValue::kHealth);
+				}
+
+				existingEffect->magnitude = newValue;
+				valueEffect->value = newValue;
+			}
+		}
+		//else if (newValue > 0.0f) {
+		//	if (auto* caster = actor->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant)) {
+		//		SKSE::log::info("[RecalculateEffectMagnitude] mgef with new value = {}, to {}", newValue, actor->GetDisplayFullName());
+		//		caster->CastSpellImmediate(spell, false, actor, 1.0f, false, newValue, actor);
+		//	}
+		//}
+	}
+
+	void RecalculateArmorHealth(RE::Actor* actor, RE::EffectSetting* mgef)
+	{
+		RecalculateEffectMagnitude(actor, mgef, std::max(0.0f, actor->GetActorValueMax(RE::ActorValue::kDamageResist)));
+	}
+
+	void RecalculateStats(RE::Actor* actor, const std::string debugMessage = "")
+	{
+		auto race = actor->race;
+		Stats stats;
+
+		if (!TryGetRaceStats(race, stats)) {
 			SKSE::log::warn("Unknown race 0x{:08X} - name: {}, race: {}", actor->race->formID, actor->GetDisplayFullName(),
 				actor->race->GetFullName());
 			return;
 		}
 
-		//auto warriorStone = RE::TESForm::LookupByID<RE::EffectSetting>(MGEF_WARRIOR_STONE);
-		//auto mageStone = RE::TESForm::LookupByID<RE::EffectSetting>(MGEF_MAGE_STONE);
-		//auto thiefStone = RE::TESForm::LookupByID<RE::EffectSetting>(MGEF_THIEF_STONE);
-		auto warriorStone = FormLookup::Get<RE::EffectSetting>(FormIDKeys::MGEF::kWarriorStone);
-		auto mageStone = FormLookup::Get<RE::EffectSetting>(FormIDKeys::MGEF::kMageStone);
-		auto thiefStone = FormLookup::Get<RE::EffectSetting>(FormIDKeys::MGEF::kThiefStone);
+		auto warriorStone = Get<RE::EffectSetting>(K::MGEF::kWarriorStone);
+		auto mageStone = Get<RE::EffectSetting>(K::MGEF::kMageStone);
+		auto thiefStone = Get<RE::EffectSetting>(K::MGEF::kThiefStone);
 
 		if (actor->HasMagicEffect(warriorStone)) {
-			data.growth.hp += 1.0f;
+			stats.hp += 1.0f;
 		} else if (actor->HasMagicEffect(mageStone)) {
-			data.growth.mp += 1.0f;
+			stats.mp += 1.0f;
 		} else if (actor->HasMagicEffect(thiefStone)) {
-			data.growth.st += 1.0f;
+			stats.st += 1.0f;
 		}
 
+		//auto* armorSpell = Get<RE::SpellItem>(K::SPEL::kArmorHealth);
+		auto* armorMgef = Get<RE::EffectSetting>(K::MGEF::kArmorHealth);
+		
+		RecalculateArmorHealth(actor, armorMgef);
+		
 		auto level = actor->GetLevel();
 
-		float armor = actor->GetActorValueMax(RE::ActorValue::kDamageResist);
-
-		float hp = data.base.hp + (level - 1) * data.growth.hp + armor;
-		float mp = data.base.mp + (level - 1) * data.growth.mp;
-		float st = data.base.st + (level - 1) * data.growth.st;
+		float hp = race->data.startingHealth + (level - 1) * stats.hp;
+		float mp = race->data.startingMagicka + (level - 1) * stats.mp;
+		float st = race->data.startingStamina + (level - 1) * stats.st;
 
 		float oldHP = actor->GetBaseActorValue(RE::ActorValue::kHealth);
 		float oldMP = actor->GetBaseActorValue(RE::ActorValue::kMagicka);
@@ -270,7 +281,8 @@ namespace
 		actor->SetBaseActorValue(RE::ActorValue::kMagicka, mp);
 		actor->SetBaseActorValue(RE::ActorValue::kStamina, st);
 
-		actor->SetBaseActorValue(RE::ActorValue::kCarryWeight, 100 + data.base.hp);
+		actor->SetBaseActorValue(RE::ActorValue::kCarryWeight, race->data.baseCarryWeight + hp);
+		actor->SetBaseActorValue(RE::ActorValue::kUnarmedDamage, race->data.unarmedDamage + hp * 0.04f);
 
 		if (!debugMessage.empty()) {
 			SKSE::log::info("{}", debugMessage);
@@ -281,9 +293,9 @@ namespace
 		}
 	}
 
-	static void UpdateValues(const std::string debugMessage = "")
+	static void RecalculateStats(const std::string debugMessage = "")
 	{
-		UpdateValues(RE::PlayerCharacter::GetSingleton(), debugMessage);
+		RecalculateStats(RE::PlayerCharacter::GetSingleton(), debugMessage);
 	}
 }
 
@@ -310,6 +322,9 @@ namespace PrismaUICode
 	inline float g_resourceUpdateTimer = 0.0f;
 	inline float g_targetUpdateTimer = 0.0f;
 	inline std::array<float, 6> g_lastResources{ -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f };
+	// Keep the last hostile actor selected by the player's combat target.
+	// Losing the current target reference must not immediately hide the enemy HUD.
+	inline RE::NiPointer<RE::Actor> g_lockedEnemyTarget;
 	inline RE::FormID g_lastTargetID = 0;
 	inline float g_lastTargetHealth = -1.0f;
 	inline float g_lastTargetMaxHealth = -1.0f;
@@ -352,378 +367,124 @@ namespace PrismaUICode
 		bool showStamina{ true };
 		bool showExperience{ true };
 
-		float playerLeft{ 2.75f };
-		float playerBottom{ 7.5f };
+		float playerLeft{ 3.0f };
+		float playerBottom{ 3.0f };
 		float playerScale{ 1.0f };
-		float playerOpacity{ 0.96f };
-		float resourceWidth{ 400.0f };
-		float diamondSize{ 100.0f };
+		float playerOpacity{ 0.90f };
+		float resourceWidth{ 228.0f };
+		float diamondSize{ 65.0f };
 
 		float enemyLeft{ 50.0f };
-		float enemyTop{ 9.55f };
+		float enemyTop{ 12.5f };
 		float enemyScale{ 1.0f };
-		float enemyOpacity{ 0.97f };
-		float enemyWidth{ 380.0f };
+		float enemyOpacity{ 0.92f };
+		float enemyWidth{ 300.0f };
 	};
 
 	inline HudSettings g_hudSettings{};
 	inline std::mutex g_hudSettingsMutex;
 	inline bool g_menuRegistered = false;
 	inline SKSEMenuFramework::Model::Event* g_menuEvent = nullptr;
-	static inline char g_moduleLocator{};
 
 	static std::filesystem::path GetSettingsPath()
 	{
-		HMODULE module{};
-
-		if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-				&g_moduleLocator, &module)) {
-			SKSE::log::error("PrismaUICode: GetModuleHandleEx failed: {}", GetLastError());
-
-			return {};
+		if (auto logDirectory = SKSE::log::log_directory(); logDirectory) {
+			return *logDirectory / "SOTNCombatHUD.ini";
 		}
-
-		std::vector<char> buffer(MAX_PATH);
-
-		for (;;) {
-			const DWORD length = GetModuleFileNameA(module, buffer.data(), static_cast<DWORD>(buffer.size()));
-
-			if (length == 0) {
-				SKSE::log::error("PrismaUICode: GetModuleFileName failed: {}", GetLastError());
-
-				return {};
-			}
-
-			if (length < buffer.size()) {
-				buffer.resize(length);
-				break;
-			}
-
-			if (buffer.size() >= 32768) {
-				SKSE::log::error("PrismaUICode: Module path exceeds maximum supported length.");
-
-				return {};
-			}
-
-			buffer.resize(std::min(buffer.size() * 2, size_t{ 32768 }));
-		}
-
-		const std::filesystem::path dllPath(buffer.data());
-
-		const auto settingsPath = dllPath.parent_path() / "SOTNCombatHUD.ini";
-
-		SKSE::log::info("PrismaUICode: Settings path resolved: {}", settingsPath.string());
-
-		return settingsPath;
+		return std::filesystem::current_path() / "Data" / "SKSE" / "Plugins" / "SOTNCombatHUD.ini";
 	}
 
-	using IniDocument = std::unordered_map<std::string, std::unordered_map<std::string, std::string>>;
-
-	static std::string Trim(std::string_view value)
+	static bool ReadBoolSetting(const char* section, const char* key, bool fallback, const std::string& path)
 	{
-		std::size_t first = 0;
-		std::size_t last = value.size();
-
-		while (first < last && std::isspace(static_cast<unsigned char>(value[first]))) {
-			++first;
-		}
-
-		while (last > first && std::isspace(static_cast<unsigned char>(value[last - 1]))) {
-			--last;
-		}
-
-		return std::string(value.substr(first, last - first));
+		return GetPrivateProfileIntA(section, key, fallback ? 1 : 0, path.c_str()) != 0;
 	}
 
-	static IniDocument ReadIniFile(const std::filesystem::path& path)
+	static float ReadFloatSetting(const char* section, const char* key, float fallback, float minimum, float maximum,
+		const std::string& path)
 	{
-		IniDocument document;
-
-		std::ifstream file(path, std::ios::binary);
-
-		if (!file.is_open()) {
-			SKSE::log::info("PrismaUICode: Settings file not found, using defaults: {}", path.string());
-
-			return document;
-		}
-
-		std::string section;
-		std::string line;
-		bool firstLine = true;
-
-		while (std::getline(file, line)) {
-			// Remove UTF-8 BOM.
-			if (firstLine) {
-				firstLine = false;
-
-				if (line.size() >= 3 && static_cast<unsigned char>(line[0]) == 0xEF &&
-					static_cast<unsigned char>(line[1]) == 0xBB && static_cast<unsigned char>(line[2]) == 0xBF) {
-					line.erase(0, 3);
-				}
-			}
-
-			const auto content = Trim(line);
-
-			if (content.empty() || content.front() == ';' || content.front() == '#') {
-				continue;
-			}
-
-			// Section.
-			if (content.front() == '[' && content.back() == ']') {
-				section = Trim(std::string_view(content).substr(1, content.size() - 2));
-
-				continue;
-			}
-
-			// Key = Value.
-			const auto separator = content.find('=');
-
-			if (separator == std::string::npos) {
-				continue;
-			}
-
-			const auto key = Trim(std::string_view(content).substr(0, separator));
-
-			const auto value = Trim(std::string_view(content).substr(separator + 1));
-
-			if (!key.empty()) {
-				document[section][key] = value;
-			}
-		}
-
-		if (file.bad()) {
-			SKSE::log::error("PrismaUICode: Failed while reading settings file: {}", path.string());
-		}
-
-		return document;
-	}
-
-	static const std::string* FindIniValue(const IniDocument& document, const char* section, const char* key)
-	{
-		const auto sectionIt = document.find(section);
-
-		if (sectionIt == document.end()) {
-			return nullptr;
-		}
-
-		const auto valueIt = sectionIt->second.find(key);
-
-		if (valueIt == sectionIt->second.end()) {
-			return nullptr;
-		}
-
-		return &valueIt->second;
-	}
-
-	static bool ReadBoolSetting(const IniDocument& document, const char* section, const char* key, bool fallback)
-	{
-		const auto* value = FindIniValue(document, section, key);
-
-		if (!value) {
+		char value[64]{};
+		const auto defaultValue = std::to_string(fallback);
+		GetPrivateProfileStringA(section, key, defaultValue.c_str(), value, static_cast<DWORD>(sizeof(value)), path.c_str());
+		try {
+			return std::clamp(std::stof(value), minimum, maximum);
+		} catch (...) {
 			return fallback;
 		}
-
-		std::string normalized = *value;
-
-		std::transform(normalized.begin(), normalized.end(), normalized.begin(),
-			[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-
-		if (normalized == "1" || normalized == "true" || normalized == "yes" || normalized == "on") {
-			return true;
-		}
-
-		if (normalized == "0" || normalized == "false" || normalized == "no" || normalized == "off") {
-			return false;
-		}
-
-		return fallback;
-	}
-
-	static float ReadFloatSetting(const IniDocument& document, const char* section, const char* key, float fallback,
-		float minimum, float maximum)
-	{
-		const auto* value = FindIniValue(document, section, key);
-
-		if (!value || value->empty()) {
-			return fallback;
-		}
-
-		float parsed{};
-
-		const auto [ptr, error] =
-			std::from_chars(value->data(), value->data() + value->size(), parsed, std::chars_format::general);
-
-		if (error != std::errc{} || ptr != value->data() + value->size() || !std::isfinite(parsed)) {
-			return fallback;
-		}
-
-		return std::clamp(parsed, minimum, maximum);
 	}
 
 	static void LoadHudSettings()
 	{
-		const auto path = GetSettingsPath();
-
-		if (path.empty()) {
-			SKSE::log::error("PrismaUICode: Cannot load settings: invalid path.");
-
-			return;
-		}
-
-		const auto ini = ReadIniFile(path);
-
+		const auto path = GetSettingsPath().string();
 		HudSettings settings{};
 
-		// Visibility
-		settings.playerEnabled = ReadBoolSetting(ini, "Visibility", "PlayerHUD", settings.playerEnabled);
+		settings.playerEnabled = ReadBoolSetting("Visibility", "PlayerHUD", settings.playerEnabled, path);
+		settings.enemyEnabled = ReadBoolSetting("Visibility", "EnemyHUD", settings.enemyEnabled, path);
+		settings.showHealth = ReadBoolSetting("Visibility", "Health", settings.showHealth, path);
+		settings.showMagicka = ReadBoolSetting("Visibility", "Magicka", settings.showMagicka, path);
+		settings.showStamina = ReadBoolSetting("Visibility", "Stamina", settings.showStamina, path);
+		settings.showExperience = ReadBoolSetting("Visibility", "Experience", settings.showExperience, path);
 
-		settings.enemyEnabled = ReadBoolSetting(ini, "Visibility", "EnemyHUD", settings.enemyEnabled);
+		settings.playerLeft = ReadFloatSetting("PlayerHUD", "Left", settings.playerLeft, 0.0f, 40.0f, path);
+		settings.playerBottom = ReadFloatSetting("PlayerHUD", "Bottom", settings.playerBottom, 0.0f, 35.0f, path);
+		settings.playerScale = ReadFloatSetting("PlayerHUD", "Scale", settings.playerScale, 0.50f, 2.00f, path);
+		settings.playerOpacity = ReadFloatSetting("PlayerHUD", "Opacity", settings.playerOpacity, 0.10f, 1.00f, path);
+		settings.resourceWidth = ReadFloatSetting("PlayerHUD", "ResourceWidth", settings.resourceWidth, 120.0f, 520.0f, path);
+		settings.diamondSize = ReadFloatSetting("PlayerHUD", "DiamondSize", settings.diamondSize, 40.0f, 120.0f, path);
 
-		settings.showHealth = ReadBoolSetting(ini, "Visibility", "Health", settings.showHealth);
-
-		settings.showMagicka = ReadBoolSetting(ini, "Visibility", "Magicka", settings.showMagicka);
-
-		settings.showStamina = ReadBoolSetting(ini, "Visibility", "Stamina", settings.showStamina);
-
-		settings.showExperience = ReadBoolSetting(ini, "Visibility", "Experience", settings.showExperience);
-
-		// Player HUD
-		settings.playerLeft = ReadFloatSetting(ini, "PlayerHUD", "Left", settings.playerLeft, 0.0f, 40.0f);
-
-		settings.playerBottom = ReadFloatSetting(ini, "PlayerHUD", "Bottom", settings.playerBottom, 0.0f, 35.0f);
-
-		settings.playerScale = ReadFloatSetting(ini, "PlayerHUD", "Scale", settings.playerScale, 0.70f, 1.50f);
-
-		settings.playerOpacity = ReadFloatSetting(ini, "PlayerHUD", "Opacity", settings.playerOpacity, 0.10f, 1.00f);
-
-		settings.resourceWidth = ReadFloatSetting(ini, "PlayerHUD", "ResourceWidth", settings.resourceWidth, 220.0f, 580.0f);
-
-		settings.diamondSize = ReadFloatSetting(ini, "PlayerHUD", "DiamondSize", settings.diamondSize, 56.0f, 140.0f);
-
-		// Enemy HUD
-		settings.enemyLeft = ReadFloatSetting(ini, "EnemyHUD", "Left", settings.enemyLeft, 0.0f, 100.0f);
-
-		settings.enemyTop = ReadFloatSetting(ini, "EnemyHUD", "Top", settings.enemyTop, 0.0f, 45.0f);
-
-		settings.enemyScale = ReadFloatSetting(ini, "EnemyHUD", "Scale", settings.enemyScale, 0.70f, 1.50f);
-
-		settings.enemyOpacity = ReadFloatSetting(ini, "EnemyHUD", "Opacity", settings.enemyOpacity, 0.10f, 1.00f);
-
-		settings.enemyWidth = ReadFloatSetting(ini, "EnemyHUD", "Width", settings.enemyWidth, 180.0f, 700.0f);
+		settings.enemyLeft = ReadFloatSetting("EnemyHUD", "Left", settings.enemyLeft, 0.0f, 100.0f, path);
+		settings.enemyTop = ReadFloatSetting("EnemyHUD", "Top", settings.enemyTop, 0.0f, 45.0f, path);
+		settings.enemyScale = ReadFloatSetting("EnemyHUD", "Scale", settings.enemyScale, 0.50f, 2.00f, path);
+		settings.enemyOpacity = ReadFloatSetting("EnemyHUD", "Opacity", settings.enemyOpacity, 0.10f, 1.00f, path);
+		settings.enemyWidth = ReadFloatSetting("EnemyHUD", "Width", settings.enemyWidth, 160.0f, 700.0f, path);
 
 		{
 			std::scoped_lock lock(g_hudSettingsMutex);
 			g_hudSettings = settings;
 		}
-
-		SKSE::log::info("PrismaUICode: HUD settings loaded from '{}'", path.string());
+		SKSE::log::info("PrismaUICode: HUD settings loaded from {}", path);
 	}
 
 	static void SaveHudSettings()
 	{
 		HudSettings settings;
-
 		{
 			std::scoped_lock lock(g_hudSettingsMutex);
 			settings = g_hudSettings;
 		}
 
 		const auto settingsPath = GetSettingsPath();
-
-		if (settingsPath.empty()) {
-			SKSE::log::error("PrismaUICode: Cannot save settings: invalid path.");
-
-			return;
-		}
-
 		std::error_code ec;
-
 		std::filesystem::create_directories(settingsPath.parent_path(), ec);
+		const auto path = settingsPath.string();
 
-		if (ec) {
-			SKSE::log::error("PrismaUICode: Cannot create settings directory: {}", ec.message());
+		auto writeBool = [&path](const char* section, const char* key, bool value) {
+			WritePrivateProfileStringA(section, key, value ? "1" : "0", path.c_str());
+		};
+		auto writeFloat = [&path](const char* section, const char* key, float value) {
+			const auto text = std::to_string(value);
+			WritePrivateProfileStringA(section, key, text.c_str(), path.c_str());
+		};
 
-			return;
-		}
+		writeBool("Visibility", "PlayerHUD", settings.playerEnabled);
+		writeBool("Visibility", "EnemyHUD", settings.enemyEnabled);
+		writeBool("Visibility", "Health", settings.showHealth);
+		writeBool("Visibility", "Magicka", settings.showMagicka);
+		writeBool("Visibility", "Stamina", settings.showStamina);
+		writeBool("Visibility", "Experience", settings.showExperience);
 
-		// Build complete INI document.
-		const std::string contents = fmt::format(
-			R"ini(; Symphony of the Night - Combat HUD
-				; Automatically generated settings file.
+		writeFloat("PlayerHUD", "Left", settings.playerLeft);
+		writeFloat("PlayerHUD", "Bottom", settings.playerBottom);
+		writeFloat("PlayerHUD", "Scale", settings.playerScale);
+		writeFloat("PlayerHUD", "Opacity", settings.playerOpacity);
+		writeFloat("PlayerHUD", "ResourceWidth", settings.resourceWidth);
+		writeFloat("PlayerHUD", "DiamondSize", settings.diamondSize);
 
-				[Visibility]
-				PlayerHUD={}
-				EnemyHUD={}
-				Health={}
-				Magicka={}
-				Stamina={}
-				Experience={}
-
-				[PlayerHUD]
-				Left={:.6f}
-				Bottom={:.6f}
-				Scale={:.6f}
-				Opacity={:.6f}
-				ResourceWidth={:.6f}
-				DiamondSize={:.6f}
-
-				[EnemyHUD]
-				Left={:.6f}
-				Top={:.6f}
-				Scale={:.6f}
-				Opacity={:.6f}
-				Width={:.6f}
-				)ini",
-				settings.playerEnabled ? 1 : 0, settings.enemyEnabled ? 1 : 0, settings.showHealth ? 1 : 0,
-				settings.showMagicka ? 1 : 0, settings.showStamina ? 1 : 0, settings.showExperience ? 1 : 0,
-
-				settings.playerLeft, settings.playerBottom, settings.playerScale, settings.playerOpacity, settings.resourceWidth,
-				settings.diamondSize,
-
-				settings.enemyLeft, settings.enemyTop, settings.enemyScale, settings.enemyOpacity, settings.enemyWidth);
-
-		// Write to a temporary file first.
-		auto tempPath = settingsPath;
-		tempPath += L".tmp";
-
-		std::ofstream file(tempPath, std::ios::binary | std::ios::trunc);
-
-		if (!file.is_open()) {
-			SKSE::log::error("PrismaUICode: Cannot open temporary settings file '{}'", tempPath.string());
-
-			return;
-		}
-
-		file.write(contents.data(), static_cast<std::streamsize>(contents.size()));
-
-		file.flush();
-
-		bool writeSuccess = file.good();
-
-		file.close();
-
-		writeSuccess = writeSuccess && !file.fail();
-
-		if (!writeSuccess) {
-			std::filesystem::remove(tempPath, ec);
-
-			SKSE::log::error("PrismaUICode: Failed writing temporary settings file '{}'", tempPath.string());
-
-			return;
-		}
-
-		// Replace the original INI only after successful writing.
-		if (!MoveFileExW(tempPath.c_str(), settingsPath.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-			const DWORD error = GetLastError();
-
-			std::filesystem::remove(tempPath, ec);
-
-			SKSE::log::error("PrismaUICode: Failed to replace settings file '{}'. Win32 error: {}", settingsPath.string(), error);
-
-			return;
-		}
-
-		SKSE::log::info("PrismaUICode: HUD settings successfully saved to '{}'", settingsPath.string());
+		writeFloat("EnemyHUD", "Left", settings.enemyLeft);
+		writeFloat("EnemyHUD", "Top", settings.enemyTop);
+		writeFloat("EnemyHUD", "Scale", settings.enemyScale);
+		writeFloat("EnemyHUD", "Opacity", settings.enemyOpacity);
+		writeFloat("EnemyHUD", "Width", settings.enemyWidth);
+		SKSE::log::info("PrismaUICode: HUD settings saved to {}", path);
 	}
 
 	static std::string BuildSettingsScript(const HudSettings& s)
@@ -757,13 +518,12 @@ namespace PrismaUICode
 		}
 
 		bool changed = false;
-		ImGuiMCP::Text("SYMPHONY OF THE NIGHT - COMBAT HUD");
-		ImGuiMCP::Text("Changes are applied live. Save Settings to keep them after restart.");
+		ImGuiMCP::Text("SOTN HUD");
 		ImGuiMCP::Separator();
 
-		if (ImGuiMCP::CollapsingHeader("Visibility")) {
-			changed |= ImGuiMCP::Checkbox("Player HUD", &settings.playerEnabled);
-			changed |= ImGuiMCP::Checkbox("Enemy HUD", &settings.enemyEnabled);
+		if (ImGuiMCP::CollapsingHeader("Visability")) {
+			changed |= ImGuiMCP::Checkbox("HUD Player", &settings.playerEnabled);
+			changed |= ImGuiMCP::Checkbox("HUD Enemy", &settings.enemyEnabled);
 			ImGuiMCP::Separator();
 			changed |= ImGuiMCP::Checkbox("Health", &settings.showHealth);
 			changed |= ImGuiMCP::Checkbox("Magicka", &settings.showMagicka);
@@ -771,31 +531,31 @@ namespace PrismaUICode
 			changed |= ImGuiMCP::Checkbox("Experience", &settings.showExperience);
 		}
 
-		if (ImGuiMCP::CollapsingHeader("Player HUD")) {
+		if (ImGuiMCP::CollapsingHeader("HUD Player")) {
 			ImGuiMCP::Text("Position");
-			changed |= ImGuiMCP::SliderFloat("Left Offset (%)", &settings.playerLeft, 0.0f, 40.0f, "%.1f");
-			changed |= ImGuiMCP::SliderFloat("Bottom Offset (%)", &settings.playerBottom, 0.0f, 35.0f, "%.1f");
+			changed |= ImGuiMCP::SliderFloat("Left (%)", &settings.playerLeft, 0.0f, 40.0f, "%.1f");
+			changed |= ImGuiMCP::SliderFloat("Bottom (%)", &settings.playerBottom, 0.0f, 35.0f, "%.1f");
 			ImGuiMCP::Separator();
-			ImGuiMCP::Text("Native Size and Appearance");
-			changed |= ImGuiMCP::SliderFloat("Native Size##player", &settings.playerScale, 0.70f, 1.50f, "%.2fx");
-			changed |= ImGuiMCP::SliderFloat("Opacity##player", &settings.playerOpacity, 0.10f, 1.00f, "%.2f");
-			changed |= ImGuiMCP::SliderFloat("Bar Width", &settings.resourceWidth, 220.0f, 580.0f, "%.0f px");
-			changed |= ImGuiMCP::SliderFloat("Level Diamond Size", &settings.diamondSize, 56.0f, 140.0f, "%.0f px");
+			ImGuiMCP::Text("Size and Opacity");
+			changed |= ImGuiMCP::SliderFloat("Scale", &settings.playerScale, 0.50f, 2.00f, "%.2f");
+			changed |= ImGuiMCP::SliderFloat("Opacity", &settings.playerOpacity, 0.10f, 1.00f, "%.2f");
+			changed |= ImGuiMCP::SliderFloat("Width Stats", &settings.resourceWidth, 120.0f, 520.0f, "%.0f px");
+			changed |= ImGuiMCP::SliderFloat("Diamond Size", &settings.diamondSize, 40.0f, 120.0f, "%.0f px");
 		}
 
-		if (ImGuiMCP::CollapsingHeader("Enemy HUD")) {
+		if (ImGuiMCP::CollapsingHeader("HUD Enemy")) {
 			ImGuiMCP::Text("Position");
-			changed |= ImGuiMCP::SliderFloat("Horizontal Position (%)", &settings.enemyLeft, 0.0f, 100.0f, "%.1f");
-			changed |= ImGuiMCP::SliderFloat("Top Offset (%)", &settings.enemyTop, 0.0f, 45.0f, "%.1f");
+			changed |= ImGuiMCP::SliderFloat("Left (%)", &settings.enemyLeft, 0.0f, 100.0f, "%.1f");
+			changed |= ImGuiMCP::SliderFloat("Top (%)", &settings.enemyTop, 0.0f, 45.0f, "%.1f");
 			ImGuiMCP::Separator();
-			ImGuiMCP::Text("Native Size and Appearance");
-			changed |= ImGuiMCP::SliderFloat("Native Size##enemy", &settings.enemyScale, 0.70f, 1.50f, "%.2fx");
+			ImGuiMCP::Text("Size and Opacity");
+			changed |= ImGuiMCP::SliderFloat("Scale##enemy", &settings.enemyScale, 0.50f, 2.00f, "%.2f");
 			changed |= ImGuiMCP::SliderFloat("Opacity##enemy", &settings.enemyOpacity, 0.10f, 1.00f, "%.2f");
-			changed |= ImGuiMCP::SliderFloat("Panel Width", &settings.enemyWidth, 180.0f, 700.0f, "%.0f px");
+			changed |= ImGuiMCP::SliderFloat("Width##enemy", &settings.enemyWidth, 160.0f, 700.0f, "%.0f px");
 		}
 
 		ImGuiMCP::Separator();
-		if (ImGuiMCP::Button("Reset to Defaults")) {
+		if (ImGuiMCP::Button("Reset Settings")) {
 			settings = HudSettings{};
 			changed = true;
 		}
@@ -905,6 +665,11 @@ namespace PrismaUICode
 			g_combatants.clear();
 			g_playerCombatState = RE::ACTOR_COMBAT_STATE::kNone;
 		}
+
+		g_lockedEnemyTarget = nullptr;
+		g_lastTargetID = 0;
+		g_lastTargetHealth = -1.0f;
+		g_lastTargetMaxHealth = -1.0f;
 
 		SetCombatState(RE::ACTOR_COMBAT_STATE::kNone);
 	}
@@ -1090,46 +855,73 @@ namespace PrismaUICode
 			Invoke(script);
 		}
 
+		// Resource values are sampled at 10 Hz; there is no reason to invoke JS every frame.
 		if (g_resourceUpdateTimer >= 0.10f) {
 			g_resourceUpdateTimer = 0.0f;
-			const std::array<float, 6> values{ player->GetActorValue(RE::ActorValue::kHealth),
-				player->GetActorValueMax(RE::ActorValue::kHealth), player->GetActorValue(RE::ActorValue::kMagicka),
-				player->GetActorValueMax(RE::ActorValue::kMagicka), player->GetActorValue(RE::ActorValue::kStamina),
-				player->GetActorValueMax(RE::ActorValue::kStamina) };
+			
+			{
+				const std::array<float, 6> values{ player->GetActorValue(RE::ActorValue::kHealth),
+					player->GetActorValueMax(RE::ActorValue::kHealth), player->GetActorValue(RE::ActorValue::kMagicka),
+					player->GetActorValueMax(RE::ActorValue::kMagicka), player->GetActorValue(RE::ActorValue::kStamina),
+					player->GetActorValueMax(RE::ActorValue::kStamina) };
 
-			if (values != g_lastResources) {
-				g_lastResources = values;
-				const auto script = "window.setResourceBars(" + std::to_string(values[0]) + "," + std::to_string(values[1]) +
-				                    "," + std::to_string(values[2]) + "," + std::to_string(values[3]) + "," +
-				                    std::to_string(values[4]) + "," + std::to_string(values[5]) + ")";
-				Invoke(script);
-			}
-		}
-
-		if (g_targetUpdateTimer >= 0.10f) {
-			g_targetUpdateTimer = 0.0f;
-			auto currentTarget = player->currentCombatTarget.get();
-			auto* targetActor = currentTarget.get();
-
-			if (targetActor && targetActor != player && !targetActor->IsDead()) {
-				const auto targetID = targetActor->GetFormID();
-				const float hp = targetActor->GetActorValue(RE::ActorValue::kHealth);
-				const float maxHP = targetActor->GetActorValueMax(RE::ActorValue::kHealth);
-				if (targetID != g_lastTargetID || hp != g_lastTargetHealth || maxHP != g_lastTargetMaxHealth) {
-					g_lastTargetID = targetID;
-					g_lastTargetHealth = hp;
-					g_lastTargetMaxHealth = maxHP;
-					const auto name = EscapeJSString(targetActor->GetDisplayFullName());
-					const auto script = "window.setEnemyHealth('" + name + "'," + std::to_string(targetActor->GetLevel()) + "," +
-					                    std::to_string(hp) + "," + std::to_string(maxHP) + ")";
+				if (values != g_lastResources) {
+					g_lastResources = values;
+					const auto script = "window.setResourceBars(" + std::to_string(values[0]) + "," + std::to_string(values[1]) +
+					                    "," + std::to_string(values[2]) + "," + std::to_string(values[3]) + "," +
+					                    std::to_string(values[4]) + "," + std::to_string(values[5]) + ")";
 					Invoke(script);
 				}
-			} else if (g_lastTargetID != 0) {
-				g_lastTargetID = 0;
-				g_lastTargetHealth = -1.0f;
-				g_lastTargetMaxHealth = -1.0f;
-				Invoke("window.setEnemyHidden()");
 			}
+
+			// Acquire/switch only when the player has a new valid hostile target.
+			// If the current target reference becomes null (e.g. the crosshair moves away),
+			// keep tracking the previously selected actor until it dies or is no longer hostile.
+			{
+				auto currentTarget = player->currentCombatTarget.get();
+				auto* candidateActor = currentTarget.get();
+
+				if (candidateActor && candidateActor != player && !candidateActor->IsDead() &&
+					candidateActor->IsHostileToActor(player)) {
+					const auto candidateID = candidateActor->GetFormID();
+					if (candidateID != g_lastTargetID) {
+						g_lockedEnemyTarget = currentTarget;
+						g_lastTargetID = candidateID;
+						g_lastTargetHealth = -1.0f;
+						g_lastTargetMaxHealth = -1.0f;
+						SKSE::log::info("PrismaUICode: enemy target switched to {} (0x{:08X})",
+							candidateActor->GetDisplayFullName(), candidateID);
+					}
+				}
+
+				auto* targetActor = g_lockedEnemyTarget.get();
+				if (targetActor && (targetActor->IsDead() || !targetActor->IsHostileToActor(player))) {
+					SKSE::log::info("PrismaUICode: enemy target cleared ({}): {}",
+						targetActor->IsDead() ? "dead" : "no longer hostile", targetActor->GetDisplayFullName());
+					g_lockedEnemyTarget = nullptr;
+					g_lastTargetID = 0;
+					g_lastTargetHealth = -1.0f;
+					g_lastTargetMaxHealth = -1.0f;
+					Invoke("window.setEnemyHidden()");
+					targetActor = nullptr;
+				}
+
+				if (targetActor) {
+					const auto targetID = targetActor->GetFormID();
+					const float hp = targetActor->GetActorValue(RE::ActorValue::kHealth);
+					const float maxHP = targetActor->GetActorValueMax(RE::ActorValue::kHealth);
+					if (targetID != g_lastTargetID || hp != g_lastTargetHealth || maxHP != g_lastTargetMaxHealth) {
+						g_lastTargetID = targetID;
+						g_lastTargetHealth = hp;
+						g_lastTargetMaxHealth = maxHP;
+						const auto name = EscapeJSString(targetActor->GetDisplayFullName());
+						const auto script = "window.setEnemyHealth('" + name + "'," + std::to_string(targetActor->GetLevel()) +
+						                    "," + std::to_string(hp) + "," + std::to_string(maxHP) + ")";
+						Invoke(script);
+					}
+				}
+			}
+			
 		}
 	}
 
@@ -1164,6 +956,7 @@ namespace PrismaUICode
 		g_lastXP = -1.0f;
 		g_lastRequiredXP = -1.0f;
 		g_lastResources.fill(-1.0f);
+		g_lockedEnemyTarget = nullptr;
 		g_lastTargetID = 0;
 		g_lastTargetHealth = -1.0f;
 		g_lastTargetMaxHealth = -1.0f;
@@ -1203,29 +996,206 @@ namespace PrismaUICode
 	}
 }
 
-namespace
+namespace MagelightCursorSync
 {
-	constexpr float kCritChancePerStack = 5.0f;
-	constexpr float kDuration = 5.0f;
-
-	inline int g_currentStacks = 0;
-	inline float g_critTimer = 0.0f;
-
-	static void ResetCritBonus()
+	struct alignas(8) SyntheticMouseMove
 	{
-		if (g_currentStacks <= 0) {
+		std::uintptr_t vtable{};
+		std::uint32_t device{};
+		std::uint32_t eventType{};
+		RE::InputEvent* next{};
+
+		std::byte idEventData[0x10]{};
+
+		std::int32_t mouseInputX{};
+		std::int32_t mouseInputY{};
+	};
+
+	static_assert(sizeof(SyntheticMouseMove) == 0x30);
+	static_assert(offsetof(SyntheticMouseMove, mouseInputX) == 0x28);
+
+	void Sync()
+	{
+		auto* input = RE::BSInputDeviceManager::GetSingleton();
+		auto* cursor = RE::MenuCursor::GetSingleton();
+
+		if (!input || !cursor) {
 			return;
 		}
 
-		const float bonus = kCritChancePerStack * static_cast<float>(g_currentStacks);
+		const float x = cursor->cursorPosX;
+		const float y = cursor->cursorPosY;
 
-		RE::PlayerCharacter::GetSingleton()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance,
-			-bonus);
+		REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_MouseMoveEvent[0] };
 
-		//SKSE::log::info("CritBonus: removed {} stacks (-{} CritChance)", g_currentStacks, bonus);
+		SyntheticMouseMove move{};
+		move.vtable = vtable.address();
+		move.device = static_cast<std::uint32_t>(RE::INPUT_DEVICE::kMouse);
+		move.eventType = static_cast<std::uint32_t>(RE::INPUT_EVENT_TYPE::kMouseMove);
 
-		g_currentStacks = 0;
-		g_critTimer = 0.0f;
+		move.mouseInputX = 0;
+		move.mouseInputY = 0;
+
+		auto* event = reinterpret_cast<RE::InputEvent*>(&move);
+		input->SendEvent(&event);
+
+		SKSE::log::info("SOTN: requested Magelight cursor sync at ({:.1f}, {:.1f})", x, y);
+	}
+}
+
+namespace MagelightNewGame
+{
+	struct SettingNames
+	{
+		const char* playerToNpc;
+		const char* npcToPlayer;
+	};
+
+	constexpr std::array<SettingNames, 6> kSettings{ { { "fDiffMultHPByPCVE", "fDiffMultHPToPCVE" },
+		{ "fDiffMultHPByPCE", "fDiffMultHPToPCE" }, { "fDiffMultHPByPCN", "fDiffMultHPToPCN" },
+		{ "fDiffMultHPByPCH", "fDiffMultHPToPCH" }, { "fDiffMultHPByPCVH", "fDiffMultHPToPCVH" },
+		{ "fDiffMultHPByPCL", "fDiffMultHPToPCL" } } };
+
+	bool ReadFloatSetting(const char* name, float& result)
+	{
+		auto* collection = RE::GameSettingCollection::GetSingleton();
+
+		if (!collection) {
+			return false;
+		}
+
+		auto* setting = collection->GetSetting(name);
+
+		if (!setting || setting->GetType() != RE::Setting::Type::kFloat) {
+			return false;
+		}
+
+		result = setting->GetFloat();
+
+		return std::isfinite(result);
+	}
+
+	std::string BuildDifficultyDataJson()
+	{
+		std::ostringstream json;
+		json.imbue(std::locale::classic());
+		json << std::setprecision(7);
+
+		json << '[';
+
+		for (std::size_t i = 0; i < kSettings.size(); ++i) {
+			if (i > 0) {
+				json << ',';
+			}
+
+			float playerToNpc = 0.0f;
+			float npcToPlayer = 0.0f;
+
+			const bool validPlayer = ReadFloatSetting(kSettings[i].playerToNpc, playerToNpc);
+
+			const bool validEnemy = ReadFloatSetting(kSettings[i].npcToPlayer, npcToPlayer);
+
+			if (!validPlayer || !validEnemy) {
+				json << "null";
+
+				SKSE::log::warn("SOTN: failed to read difficulty GameSettings for index {}", i);
+
+				continue;
+			}
+
+			json << "{"
+				 << "\"playerToNpc\":" << playerToNpc << ","
+				 << "\"npcToPlayer\":" << npcToPlayer << "}";
+		}
+
+		json << ']';
+
+		return json.str();
+	}
+
+	template <class Api>
+	void SendToPage(Api* api, MAGELIGHT_API::ViewId view, std::int32_t selectedDifficulty)
+	{
+		if (!api || !view) {
+			return;
+		}
+
+		const std::string data = BuildDifficultyDataJson();
+
+		std::string script =
+			"if (window.SOTNNewGame) {"
+			"window.SOTNNewGame.setDifficultyData(";
+
+		script += data;
+		script += ");";
+		script += "window.SOTNNewGame.setSelectedDifficulty(";
+		script += std::to_string(selectedDifficulty);
+		script += ");";
+		script += "}";
+
+		api->InvokeJS(view, script.c_str());
+
+		SKSE::log::info("SOTN: sent difficulty GameSettings to view {}: {}", view, data);
+	}
+}
+
+namespace CritChance
+{
+	namespace
+	{
+		constexpr float kChancePerStack = 5.0f;
+		constexpr float kStackDuration = 5.0f;
+
+		int g_stacks = 0;
+		float g_remainingTime = 0.0f;
+	}
+
+	void Reset()
+	{
+		if (g_stacks > 0) {
+			const float bonus = kChancePerStack * static_cast<float>(g_stacks);
+			RE::PlayerCharacter::GetSingleton()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, -bonus);
+		}
+
+		g_stacks = 0;
+		g_remainingTime = 0.0f;
+	}
+
+	void OnHit()
+	{
+		auto player = RE::PlayerCharacter::GetSingleton();
+
+		auto* warriorStone = Get<RE::EffectSetting>(K::MGEF::kWarriorStone);
+		if (!player->HasMagicEffect(warriorStone)) {
+			return;
+		}
+
+		++g_stacks;
+		g_remainingTime = kStackDuration;
+		player->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, kChancePerStack);
+	}
+
+	void Update(float deltaTime)
+	{
+		if (g_stacks <= 0) {
+			return;
+		}
+
+		auto* player = RE::PlayerCharacter::GetSingleton();
+		auto* warriorStone = Get<RE::EffectSetting>(K::MGEF::kWarriorStone);
+		if (!player->HasMagicEffect(warriorStone)) {
+			Reset();
+			return;
+		}
+
+		if (!std::isfinite(deltaTime) || deltaTime <= 0.0f) {
+			return;
+		}
+
+		g_remainingTime -= deltaTime;
+		if (g_remainingTime <= 0.0f) {
+			Reset();
+		}
 	}
 }
 
@@ -1233,6 +1203,43 @@ namespace Event
 {
 	class EventSink
 	{
+	private:
+		template <typename EventType>
+		static void RegisterSink(RE::BSTEventSink<EventType>* a_sink)
+		{
+			if (!a_sink) {
+				SKSE::log::error("Event registration skipped: sink is null");
+				return;
+			}
+
+			if constexpr (std::is_same_v<EventType, RE::InputEvent*>) {
+				if (auto* inputManager = RE::BSInputDeviceManager::GetSingleton()) {
+					inputManager->AddEventSink(a_sink);
+				} else {
+					SKSE::log::error("Failed to register input event: BSInputDeviceManager unavailable");
+				}
+			} else if constexpr (std::is_same_v<EventType, SKSE::ActionEvent>) {
+				if (auto* source = SKSE::GetActionEventSource()) {
+					source->AddEventSink(a_sink);
+				} else {
+					SKSE::log::error("Failed to register ActionEvent: source unavailable");
+				}
+			} else if constexpr (std::is_same_v<EventType, RE::MenuOpenCloseEvent> ||
+								 std::is_same_v<EventType, RE::MenuModeChangeEvent>) {
+				if (auto* ui = RE::UI::GetSingleton()) {
+					ui->AddEventSink<EventType>(a_sink);
+				} else {
+					SKSE::log::error("Failed to register UI event: UI unavailable");
+				}
+			} else {
+				if (auto* source = RE::ScriptEventSourceHolder::GetSingleton()) {
+					source->AddEventSink<EventType>(a_sink);
+				} else {
+					SKSE::log::error("Failed to register game event: ScriptEventSourceHolder unavailable");
+				}
+			}
+		}
+
 	public:
 		template <typename EventType>
 		static void Register(RE::BSEventNotifyControl (*handler)(const EventType*, RE::BSTEventSource<EventType>*))
@@ -1241,40 +1248,22 @@ namespace Event
 			{
 				decltype(handler) _handler;
 
-				explicit Sink(decltype(handler) h) : _handler(h) {}
+				explicit Sink(decltype(handler) a_handler) : _handler(a_handler) {}
 
-				RE::BSEventNotifyControl ProcessEvent(const EventType* e, RE::BSTEventSource<EventType>* s) override
+				RE::BSEventNotifyControl ProcessEvent(const EventType* a_event, RE::BSTEventSource<EventType>* a_source) override
 				{
-					return _handler(e, s);
+					return _handler(a_event, a_source);
 				}
 			};
 
 			static Sink instance(handler);
+			RegisterSink<EventType>(&instance);
+		}
 
-			if constexpr (std::is_same_v<EventType, SKSE::ActionEvent>) {
-				if (auto* source = SKSE::GetActionEventSource()) {
-					source->AddEventSink(&instance);
-				} else {
-					SKSE::log::error("Failed to register ActionEvent: source unavailable");
-				}
-
-			}
-			else if constexpr (std::is_same_v<EventType, RE::MenuOpenCloseEvent> ||
-							   std::is_same_v<EventType, RE::MenuModeChangeEvent>) {
-				if (auto* ui = RE::UI::GetSingleton()) {
-					ui->AddEventSink<EventType>(&instance);
-				} else {
-					SKSE::log::error("Failed to register UI event: UI unavailable");
-				}
-
-			}
-			else {
-				if (auto* source = RE::ScriptEventSourceHolder::GetSingleton()) {
-					source->AddEventSink<EventType>(&instance);
-				} else {
-					SKSE::log::error("Failed to register game event: source unavailable");
-				}
-			}
+		template <typename EventType>
+		static void Register(RE::BSTEventSink<EventType>* a_sink)
+		{
+			RegisterSink<EventType>(a_sink);
 		}
 	};
 
@@ -1323,6 +1312,14 @@ namespace Event
 			}
 		}
 
+		{
+			using namespace MagelightCursorSync;
+			if (name == "MagelightFocus") {
+				Sync();
+			}
+		}
+		
+
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
@@ -1341,7 +1338,7 @@ namespace Event
 
 				auto* actor = ref->As<RE::Actor>();
 				if (actor && !actor->IsPlayerRef()) {
-					UpdateValues(actor, "CELL FULLY LOADED");
+					RecalculateStats(actor, "CELL FULLY LOADED");
 				}
 				return RE::BSContainer::ForEachResult::kContinue;
 			});
@@ -1352,14 +1349,14 @@ namespace Event
 
 	RE::BSEventNotifyControl OnFastTravelEnd(const RE::TESFastTravelEndEvent*, RE::BSTEventSource<RE::TESFastTravelEndEvent>*)
 	{
-		UpdateValues("FAST TRAVEL END");
+		RecalculateStats("FAST TRAVEL END");
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
 	RE::BSEventNotifyControl OnSwitchRaceComplete(const RE::TESSwitchRaceCompleteEvent*, RE::BSTEventSource<RE::TESSwitchRaceCompleteEvent>*)
 	{
-		UpdateValues("SWITCH RACE COMPLETE");
+		RecalculateStats("SWITCH RACE COMPLETE");
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
@@ -1371,7 +1368,7 @@ namespace Event
 		}
 
 		if (e->type.any(SKSE::ActionEvent::Type::kBeginDraw)) {
-			UpdateValues("ACTOR ACTION");
+			RecalculateStats("ACTOR ACTION");
 		}
 
 		return RE::BSEventNotifyControl::kContinue;
@@ -1393,7 +1390,7 @@ namespace Event
 		//SKSE::log::info("MGEF -> Name: {} | EditorID: {} | FormID: 0x{:08X}", name, editorID, formID);
 
 		if (mgef->HasKeywordByEditorID("UpdateValues")) {
-			UpdateValues();
+			RecalculateStats();
 		}
 
 		return RE::BSEventNotifyControl::kContinue;
@@ -1415,9 +1412,15 @@ namespace Event
 
 		auto a = e->actor.get()->As<RE::Actor>();
 
-		if (a->IsPlayerRef() || a->IsPlayerTeammate()) {
-			SKSE::GetTaskInterface()->AddTask([actor = a]() { UpdateValues(actor, "EQUIP"); });
-		}
+		SKSE::GetTaskInterface()->AddTask([actor = a]() { 
+			//auto* armorSpell = Get<RE::SpellItem>(K::SPEL::kArmorHealth);
+			auto* armorMgef = Get<RE::EffectSetting>(K::MGEF::kArmorHealth);
+			RecalculateArmorHealth(actor, armorMgef);
+		});
+
+		//if (a->IsPlayerRef() || a->IsPlayerTeammate()) {
+		//	SKSE::GetTaskInterface()->AddTask([actor = a]() { RecalculateStats(actor, "EQUIP"); });
+		//}
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
@@ -1428,24 +1431,7 @@ namespace Event
 			return RE::BSEventNotifyControl::kContinue;
 		}
 
-		auto* player = RE::PlayerCharacter::GetSingleton();
-		if (!player) {
-			return RE::BSEventNotifyControl::kContinue;
-		}
-
-		auto* warriorStone = FormLookup::Get<RE::EffectSetting>(FormIDKeys::MGEF::kWarriorStone);
-		//auto* warriorStone = RE::TESForm::LookupByID<RE::EffectSetting>(MGEF_WARRIOR_STONE);
-
-		if (!warriorStone || !player->HasMagicEffect(warriorStone)) {
-			return RE::BSEventNotifyControl::kContinue;
-		}
-
-		++g_currentStacks;
-		g_critTimer = kDuration;
-
-		player->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, kCritChancePerStack);
-
-		SKSE::log::info("CritBonus: stack {} (+{} CritChance)", g_currentStacks, kCritChancePerStack);
+		CritChance::OnHit();
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
@@ -1573,35 +1559,13 @@ namespace Event
 
 				player->skills->data->xp += exp;
 
-				std::string message =
-					fmt::format("{} {} lvl, +{}xp", dyingActor->GetName(), dyingActor->GetLevel(), static_cast<int>(exp));
+				std::string message = fmt::format("{} {} lvl, +{}xp", dyingActor->GetName(), dyingActor->GetLevel(), static_cast<int>(exp));
 
 				RE::DebugNotification(message.c_str());
 			}
 		}
 
 		return RE::BSEventNotifyControl::kContinue;
-	}
-
-	void Update(float deltaTime)
-	{
-		PrismaUICode::Update(deltaTime);
-
-		if (g_currentStacks > 0) {
-			auto* warriorStone = FormLookup::Get<RE::EffectSetting>(FormIDKeys::MGEF::kWarriorStone);
-			//auto* warriorStone = RE::TESForm::LookupByID<RE::EffectSetting>(MGEF_WARRIOR_STONE);
-
-			if (warriorStone && RE::PlayerCharacter::GetSingleton()->HasMagicEffect(warriorStone)) {
-				g_critTimer -= deltaTime;
-
-				if (g_critTimer <= 0.0f) {
-					ResetCritBonus();
-				}
-			}
-			else {
-				ResetCritBonus();
-			}
-		}
 	}
 
 	void Initialize()
@@ -1617,6 +1581,15 @@ namespace Event
 		EventSink::Register(OnHit);
 		EventSink::Register(OnCombat);
 		EventSink::Register(OnDeath);
+	}
+}
+
+namespace Runtime
+{
+	void Update(float deltaTime)
+	{
+		PrismaUICode::Update(deltaTime);
+		CritChance::Update(deltaTime);
 	}
 }
 
@@ -1649,10 +1622,10 @@ namespace VirtualHook
 		static void thunk(RE::PlayerCharacter* a, float dt)
 		{
 			func(a, dt);
-			if (a->GetActorValueMax(RE::ActorValue::kSpeedMult) < 80.0f) {
+			if (a->GetActorValue(RE::ActorValue::kSpeedMult) < 80.0f) {
 				a->playerFlags.isSprinting = false;
 			}
-			Event::Update(dt);
+			Runtime::Update(dt);
 		}
 
 		static inline REL::Relocation<decltype(thunk)> func;
@@ -1713,6 +1686,37 @@ namespace VirtualHook
 		static void Install() { func = REL::Relocation<std::uintptr_t>(TEffect::VTABLE[0]).write_vfunc(0x20, thunk); }
 	};
 
+	class ActivateText
+	{
+		static bool thunk(RE::TESNPC* a_this, RE::TESObjectREFR* a_activator, RE::BSString& a_dst)
+		{
+			return func(a_this, a_activator, a_dst);
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+
+	public:
+		static void Install()
+		{
+			REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_TESNPC[0] };
+			func = vtbl.write_vfunc(0x4C, thunk);
+		}
+	};
+
+	class CheckValidTarget
+	{
+		static bool thunk(RE::Actor* a_this, RE::TESObjectREFR& a_target) { return func(a_this, a_target); }
+
+		static inline REL::Relocation<decltype(thunk)> func;
+
+	public:
+		static void Install()
+		{
+			REL::Relocation<std::uintptr_t> vtbl{ RE::Character::VTABLE[0] };
+			func = vtbl.write_vfunc(0xD6, thunk);
+		}
+	};
+
 	static void Initialize()
 	{
 		//ArrowGravity::Install();
@@ -1722,6 +1726,9 @@ namespace VirtualHook
 
 		HandleHealthDamage<RE::Character>::Install();
 		HandleHealthDamage<RE::PlayerCharacter>::Install();
+
+		ActivateText::Install();
+		CheckValidTarget::Install();
 
 		//ModActorValue<RE::Character>::Install();
 		//ModActorValue<RE::PlayerCharacter>::Install();
@@ -1744,7 +1751,7 @@ namespace Hook
 		{
 			const auto player = RE::PlayerCharacter::GetSingleton();
 			player->skills->AdvanceLevel(false);
-			UpdateValues("LEVEL UP");
+			RecalculateStats("LEVEL UP");
 		}
 
 	public:
@@ -1856,29 +1863,21 @@ namespace Hook
 		{	
 			const float fixVal = 0.01f;
 
-			float hp = a->GetActorValueMax(RE::ActorValue::kHealth);
-			float mp = a->GetActorValueMax(RE::ActorValue::kMagicka);
-			float st = a->GetActorValueMax(RE::ActorValue::kStamina);
+			float hp = a->GetActorValue(RE::ActorValue::kHealth);
+			float mp = a->GetActorValue(RE::ActorValue::kMagicka);
+			float st = a->GetActorValue(RE::ActorValue::kStamina);
 
-			float hpRate = a->GetActorValueMax(RE::ActorValue::kHealRate);
-			float mpRate = a->GetActorValueMax(RE::ActorValue::kMagickaRate);
-			float stRate = a->GetActorValueMax(RE::ActorValue::kStaminaRate);
+			float hpRate = a->GetActorValue(RE::ActorValue::kHealRate);
+			float mpRate = a->GetActorValue(RE::ActorValue::kMagickaRate);
+			float stRate = a->GetActorValue(RE::ActorValue::kStaminaRate);
 
-			float hpRateMult = a->GetActorValueMax(RE::ActorValue::kHealRateMult) * fixVal;
-			float mpRateMult = a->GetActorValueMax(RE::ActorValue::kMagickaRateMult) * fixVal;
-			float stRateMult = a->GetActorValueMax(RE::ActorValue::kStaminaRateMult) * fixVal;
+			float hpRateMult = a->GetActorValue(RE::ActorValue::kHealRateMult) * fixVal;
+			float mpRateMult = a->GetActorValue(RE::ActorValue::kMagickaRateMult) * fixVal;
+			float stRateMult = a->GetActorValue(RE::ActorValue::kStaminaRateMult) * fixVal;
 
 			float hpRegen = hp * hpRate * hpRateMult;
 			float mpRegen = mp * mpRate * mpRateMult;
 			float stRegen = st * stRate * stRateMult;
-
-			//const float hpPercent = 0.002f;
-			//const float mpPercent = 0.003f;
-			//const float stPercent = 0.004f;
-
-			//float hpRegen = (hp * hpPercent + hpRate) * hpRateMult;
-			//float mpRegen = (mp * mpPercent + mpRate) * mpRateMult;
-			//float stRegen = (st * stPercent + stRate) * stRateMult;
 
 			a->RestoreActorValue(RE::ActorValue::kHealth, hpRegen * dt);
 			a->RestoreActorValue(RE::ActorValue::kMagicka, mpRegen * dt);
@@ -1978,7 +1977,7 @@ namespace Hook
 	{
 		static float thunk(void* _weap, RE::ActorValueOwner* a, float DamageMult, char isbow)
 		{
-			if (a->GetActorValue(RE::ActorValue::kStamina) < a->GetPermanentActorValue(RE::ActorValue::kStamina) * 0.22f) {
+			if (a->GetActorValue(RE::ActorValue::kStamina) < a->GetPermanentActorValue(RE::ActorValue::kStamina) * 0.18f) {
 				// decrease attack and move speed
 				return func(_weap, a, DamageMult, isbow) * 0.6f;
 			}
@@ -2224,7 +2223,7 @@ namespace Hook
 	}
 }
 
-namespace
+namespace SegmentedHud
 {
 	using namespace Xbyak;
 	using namespace Xbyak::util;
@@ -3576,6 +3575,614 @@ namespace VirtualAmmo
 	}
 }
 
+namespace NewGame
+{
+	using AcceptFn = void(RE::MainMenu*, RE::FxDelegateHandler::CallbackProcessor*);
+	using GameDelegateCallback = RE::FxDelegateHandler::CallbackFn*;
+
+	// Sanity-check values obtained from the exact SkyrimSE.exe supplied for this project (SE 1.5.97).
+	constexpr std::uintptr_t kExpectedMainMenuVTableRva = 0x16B7730;
+	constexpr std::uintptr_t kExpectedAcceptRva = 0x8A1900;
+
+	REL::Relocation<AcceptFn> g_originalAccept;
+	GameDelegateCallback g_originalNewGameButtonCallback = nullptr;
+	GameDelegateCallback g_originalStartNewGameCallback = nullptr;
+
+	constexpr std::string_view kSettingName = "iDifficulty:GamePlay";
+	constexpr std::int32_t kDefaultDifficulty = 2;
+	constexpr std::int32_t kMinimumDifficulty = 0;
+	constexpr std::int32_t kMaximumDifficulty = 5;
+	constexpr std::size_t kDifficultyCount = 6;
+
+	constexpr std::array<const char*, kDifficultyCount> kDifficultyLabels = { "Very Easy", "Easy", "Normal", "Hard", "Very Hard",
+		"Legendary" };
+
+	// Magelight UI 1.7.1+ is required for the official flat main-menu page capability.
+	// PostGameTask was added earlier (0.30.1), so 1.7.1 satisfies both requirements.
+	constexpr std::uint32_t kMagelightMinimumVersion = 10701;  // 1.7.1 packed as MAJOR*10000 + MINOR*100 + PATCH
+	constexpr const char* kMagelightModId = "SOTNNewGame";
+	constexpr const char* kMagelightDisplayName = "SOTN - New Game";
+	constexpr const char* kMagelightViewName = "difficulty-selector";
+
+	const MAGELIGHT_API::MagelightApi4* g_magelight = nullptr;
+	MAGELIGHT_API::ModId g_magelightMod = 0;
+	MAGELIGHT_API::ViewId g_difficultyView = 0;
+	std::string g_difficultyHtmlPath;
+
+	// These state variables are only read/written on the game thread.
+	bool g_magelightReady = false;
+	bool g_uiOpen = false;
+	bool g_uiPending = false;
+	bool g_uiClosing = false;
+	bool g_startAfterUIModeExit = false;
+	bool g_startNewGamePending = false;
+	std::int32_t g_pendingDifficulty = kDefaultDifficulty;
+
+	[[nodiscard]] RE::INIPrefSettingCollection* GetPreferenceCollection()
+	{
+		auto* collection = RE::INIPrefSettingCollection::GetSingleton();
+		if (!collection) {
+			SKSE::log::error("INIPrefSettingCollection is unavailable");
+		}
+		return collection;
+	}
+
+	[[nodiscard]] RE::Setting* GetDifficultySetting(RE::INIPrefSettingCollection* a_collection)
+	{
+		if (!a_collection) {
+			return nullptr;
+		}
+
+		auto* setting = a_collection->GetSetting(kSettingName);
+		if (!setting) {
+			SKSE::log::error("Could not find INI preference '{}'; cannot show the difficulty selector", kSettingName);
+			return nullptr;
+		}
+
+		if (setting->GetType() != RE::Setting::Type::kSignedInteger) {
+			SKSE::log::error("INI preference '{}' has unexpected type {} (expected signed integer)", kSettingName,
+				static_cast<int>(setting->GetType()));
+			return nullptr;
+		}
+
+		return setting;
+	}
+
+	[[nodiscard]] std::int32_t ReadDifficulty(RE::Setting* a_setting)
+	{
+		if (!a_setting) {
+			return kDefaultDifficulty;
+		}
+		return std::clamp(a_setting->GetSInt(), kMinimumDifficulty, kMaximumDifficulty);
+	}
+
+	[[nodiscard]] bool SaveDifficulty(std::int32_t a_difficulty)
+	{
+		if (a_difficulty < kMinimumDifficulty || a_difficulty > kMaximumDifficulty) {
+			SKSE::log::warn("Refusing to save invalid difficulty index: {}", a_difficulty);
+			return false;
+		}
+
+		auto* collection = GetPreferenceCollection();
+		auto* setting = GetDifficultySetting(collection);
+		if (!collection || !setting) {
+			SKSE::log::error("Could not resolve the difficulty preference after selection");
+			return false;
+		}
+
+		if (!collection->OpenHandle(true)) {
+			SKSE::log::error("Could not open the INI preference file; new game was not started");
+			return false;
+		}
+
+		setting->data.i = a_difficulty;
+		collection->WriteAllSettings();
+
+		if (!collection->CloseHandle()) {
+			SKSE::log::error("Failed to close the INI preference handle after writing difficulty");
+		}
+
+		SKSE::log::info("New Game difficulty selected: {} ({})", a_difficulty,
+			kDifficultyLabels[static_cast<std::size_t>(a_difficulty)]);
+		return true;
+	}
+
+	[[nodiscard]] std::string GetDifficultyPagePath()
+	{
+		std::vector<wchar_t> executablePath(32768, L'\0');
+		const auto length = GetModuleFileNameW(nullptr, executablePath.data(), static_cast<DWORD>(executablePath.size()));
+		if (length == 0 || length >= executablePath.size()) {
+			SKSE::log::error("Could not resolve SkyrimSE.exe path for the Magelight page");
+			return {};
+		}
+
+		const std::filesystem::path gameDirectory =
+			std::filesystem::path(std::wstring(executablePath.data(), length)).parent_path();
+		const auto pagePath = gameDirectory / L"Data" / L"Magelight" / L"SOTNNewGame" / L"views" / L"difficulty" / L"index.html";
+
+		// Use UTF-8 for Magelight's file URL handling, including non-ASCII Windows paths.
+		const auto utf8 = pagePath.u8string();
+		return std::string(reinterpret_cast<const char*>(utf8.data()), utf8.size());
+	}
+
+	void StartVanillaNewGameFromMenu()
+	{
+		auto* ui = RE::UI::GetSingleton();
+		auto menu = ui ? ui->GetMenu(RE::MainMenu::MENU_NAME) : nullptr;
+		if (!menu || !menu->uiMovie) {
+			SKSE::log::error("Cannot start New Game: Main Menu or its Scaleform movie is unavailable");
+			g_startNewGamePending = false;
+			return;
+		}
+
+		RE::GFxValue callbackName("StartNewGame");
+		RE::GFxValue result;
+		const bool invoked = menu->uiMovie->Invoke("_root.MenuHolder.Menu_mc.FadeOutAndCall", &result, &callbackName, 1);
+
+		if (!invoked) {
+			SKSE::log::error("Failed to invoke vanilla StartMenu.FadeOutAndCall(\"StartNewGame\")");
+			g_startNewGamePending = false;
+			return;
+		}
+
+		SKSE::log::info("Invoked vanilla StartMenu.FadeOutAndCall(\"StartNewGame\") from Magelight UI selector");
+	}
+
+	void StartNewGameAfterMenuExit(std::int32_t a_difficulty)
+	{
+		auto* taskInterface = SKSE::GetTaskInterface();
+		if (!taskInterface) {
+			SKSE::log::error("Cannot schedule New Game after Magelight UI exit: SKSE TaskInterface is unavailable");
+			g_startNewGamePending = false;
+			return;
+		}
+
+		// Run the INI write and Scaleform invocation as a UI task after Magelight confirms that
+		// its input/focus layer has left. This prevents our focus layer from overlapping the menu fade.
+		taskInterface->AddUITask([a_difficulty] {
+			if (!SaveDifficulty(a_difficulty)) {
+				g_startNewGamePending = false;
+				return;
+			}
+			StartVanillaNewGameFromMenu();
+		});
+	}
+
+	void OnDifficultyConfirmFromJS(MAGELIGHT_API::ViewId, const char* a_argument, void*);
+	void OnDifficultyCancelFromJS(MAGELIGHT_API::ViewId, const char* a_argument, void*);
+
+	void OnMagelightEvent(const MAGELIGHT_API::EventData* a_event, void*)
+	{
+		if (!a_event) {
+			return;
+		}
+
+		if (a_event->view != g_difficultyView && a_event->type != MAGELIGHT_API::Event::RenderDead) {
+			return;
+		}
+
+		switch (a_event->type) {
+		case MAGELIGHT_API::Event::UIModeEntered:
+			g_uiPending = false;
+			g_uiClosing = false;
+			g_uiOpen = true;
+			SKSE::log::info("Magelight UI difficulty selector entered UI mode");
+			break;
+
+		case MAGELIGHT_API::Event::UIModeExited:
+			{
+				g_uiPending = false;
+				g_uiClosing = false;
+				g_uiOpen = false;
+				if (g_magelight && g_difficultyView) {
+					g_magelight->ShowView(g_difficultyView, false);
+				}
+
+				const bool startGame = g_startAfterUIModeExit;
+				g_startAfterUIModeExit = false;
+				if (startGame) {
+					const auto difficulty = g_pendingDifficulty;
+					SKSE::log::info("Magelight UI released; continuing New Game with difficulty index {}", difficulty);
+					StartNewGameAfterMenuExit(difficulty);
+				} else {
+					SKSE::log::info("Magelight UI difficulty selector closed; remaining on the main menu");
+				}
+				break;
+			}
+
+		case MAGELIGHT_API::Event::UIModeRefused:
+			g_uiPending = false;
+			g_uiClosing = false;
+			g_uiOpen = false;
+			g_startAfterUIModeExit = false;
+			g_startNewGamePending = false;
+			if (g_magelight && g_difficultyView) {
+				g_magelight->ShowView(g_difficultyView, false);
+			}
+			SKSE::log::error("Magelight refused UI mode for the difficulty selector: {}",
+				a_event->detail ? a_event->detail : "no reason reported");
+			break;
+
+		case MAGELIGHT_API::Event::ViewLoadFailed:
+			g_magelightReady = false;
+			g_uiPending = false;
+			g_uiClosing = false;
+			g_uiOpen = false;
+			if (g_magelight && g_difficultyView) {
+				g_magelight->ShowView(g_difficultyView, false);
+			}
+			SKSE::log::error("Magelight failed to load SOTN difficulty page: {}",
+				a_event->detail ? a_event->detail : "unknown page load error");
+			break;
+
+		case MAGELIGHT_API::Event::RenderDead:
+			g_magelightReady = false;
+			g_uiPending = false;
+			g_uiClosing = false;
+			g_uiOpen = false;
+			g_startAfterUIModeExit = false;
+			g_startNewGamePending = false;
+			SKSE::log::error("Magelight renderer became unavailable; New Game selector disabled for this session");
+			break;
+
+		default:
+			break;
+		}
+	}
+
+	[[nodiscard]] bool InitializeMagelight()
+	{
+		g_magelight = MAGELIGHT_API::RequestApi4();
+		if (!g_magelight) {
+			SKSE::log::warn("Magelight UI API v4 is unavailable; retaining vanilla New Game confirmation as fallback");
+			return false;
+		}
+
+		if (g_magelight->hostVersionNumber < kMagelightMinimumVersion) {
+			SKSE::log::warn("Magelight UI host version {} is older than required 1.7.1; retaining vanilla New Game confirmation",
+				g_magelight->hostVersion ? g_magelight->hostVersion : "unknown");
+			g_magelight = nullptr;
+			return false;
+		}
+
+		MAGELIGHT_API::ModDesc modDesc{};
+		modDesc.size = sizeof(modDesc);
+		modDesc.modId = kMagelightModId;
+		modDesc.displayName = kMagelightDisplayName;
+		modDesc.modVersion = 100;  // 0.1.0
+		modDesc.minHostVersion = kMagelightMinimumVersion;
+		modDesc.callbackThread = MAGELIGHT_API::CallbackThread::GameThread;
+		modDesc.onEvent = &OnMagelightEvent;
+		modDesc.onLog = nullptr;
+		modDesc.user = nullptr;
+		modDesc.sessionName = nullptr;
+
+		const auto registerResult = g_magelight->RegisterMod(&modDesc, &g_magelightMod);
+		if (registerResult != MAGELIGHT_API::Result::Ok || !g_magelightMod) {
+			SKSE::log::error("Could not register SOTN with Magelight UI (result {})", static_cast<std::int32_t>(registerResult));
+			g_magelightMod = 0;
+			g_magelight = nullptr;
+			return false;
+		}
+
+		g_difficultyHtmlPath = GetDifficultyPagePath();
+		if (g_difficultyHtmlPath.empty()) {
+			SKSE::log::error("Magelight UI initialized, but the SOTN difficulty HTML path could not be resolved");
+			g_magelight->UnregisterMod(g_magelightMod);
+			g_magelightMod = 0;
+			g_magelight = nullptr;
+			return false;
+		}
+
+		MAGELIGHT_API::ViewDesc viewDesc{};
+		viewDesc.size = sizeof(viewDesc);
+		viewDesc.name = kMagelightViewName;
+		viewDesc.htmlPath = g_difficultyHtmlPath.c_str();
+		viewDesc.anchor = MAGELIGHT_API::Anchor::TopLeft;
+		viewDesc.x = 0;
+		viewDesc.y = 0;
+		viewDesc.w = 0;
+		viewDesc.h = 0;
+		viewDesc.fullscreen = true;
+		viewDesc.clickThrough = false;
+		viewDesc.startVisible = false;
+		viewDesc.layer = MAGELIGHT_API::Layer::Panel;
+		viewDesc.uiScale = 0.0F;
+		viewDesc.onDomReady = nullptr;
+
+		const auto createResult = g_magelight->CreateViewEx(g_magelightMod, &viewDesc, &g_difficultyView);
+		if (createResult != MAGELIGHT_API::Result::Ok || !g_difficultyView) {
+			const char* error = g_magelight->GetLastErrorMessage ? g_magelight->GetLastErrorMessage(g_magelightMod) : "";
+			SKSE::log::error("Could not create SOTN Magelight view (result {}): {}", static_cast<std::int32_t>(createResult),
+				error ? error : "no host error text");
+			g_magelight->UnregisterMod(g_magelightMod);
+			g_magelightMod = 0;
+			g_difficultyView = 0;
+			g_magelight = nullptr;
+			return false;
+		}
+
+		// The view must explicitly opt into Magelight's flat main-menu page path.
+		// That capability requires a working page thread; otherwise the vanilla flow remains available.
+		if (!g_magelight->SetViewMainMenu || g_magelight->QueryCapability("mainMenu") != 1) {
+			SKSE::log::warn(
+				"Magelight mainMenu capability is unavailable (check Magelight.json pageThread); retaining vanilla confirmation");
+			g_magelight->UnregisterMod(g_magelightMod);
+			g_magelightMod = 0;
+			g_difficultyView = 0;
+			g_magelight = nullptr;
+			return false;
+		}
+
+		const auto mainMenuResult = g_magelight->SetViewMainMenu(g_difficultyView, true);
+		if (mainMenuResult != MAGELIGHT_API::Result::Ok) {
+			const char* error = g_magelight->GetLastErrorMessage ? g_magelight->GetLastErrorMessage(g_magelightMod) : "";
+			SKSE::log::error("Could not mark the SOTN page as a Magelight main-menu view (result {}): {}",
+				static_cast<std::int32_t>(mainMenuResult), error ? error : "no host error text");
+			g_magelight->UnregisterMod(g_magelightMod);
+			g_magelightMod = 0;
+			g_difficultyView = 0;
+			g_magelight = nullptr;
+			return false;
+		}
+
+		const auto confirmResult =
+			g_magelight->RegisterJSListenerEx(g_difficultyView, "difficulty_confirm", &OnDifficultyConfirmFromJS, nullptr);
+		const auto cancelResult =
+			g_magelight->RegisterJSListenerEx(g_difficultyView, "difficulty_cancel", &OnDifficultyCancelFromJS, nullptr);
+		if (confirmResult != MAGELIGHT_API::Result::Ok || cancelResult != MAGELIGHT_API::Result::Ok) {
+			const char* error = g_magelight->GetLastErrorMessage ? g_magelight->GetLastErrorMessage(g_magelightMod) : "";
+			SKSE::log::error("Could not register SOTN Magelight page listeners (confirm {}, cancel {}): {}",
+				static_cast<std::int32_t>(confirmResult), static_cast<std::int32_t>(cancelResult),
+				error ? error : "no host error text");
+			g_magelight->UnregisterMod(g_magelightMod);
+			g_magelightMod = 0;
+			g_difficultyView = 0;
+			g_magelight = nullptr;
+			return false;
+		}
+
+		g_magelightReady = true;
+		SKSE::log::info("SOTN Magelight UI initialized (host {}, page '{}')",
+			g_magelight->hostVersion ? g_magelight->hostVersion : "unknown", g_difficultyHtmlPath);
+		return true;
+	}
+
+	void OnConfirmGameThread(void* a_user)
+	{
+		std::unique_ptr<std::int32_t> difficulty(static_cast<std::int32_t*>(a_user));
+		if (!difficulty || !g_magelight || !g_magelightReady || (!g_uiOpen && !g_uiPending) || g_uiClosing ||
+			g_startNewGamePending) {
+			return;
+		}
+
+		g_pendingDifficulty = std::clamp(*difficulty, kMinimumDifficulty, kMaximumDifficulty);
+		g_startAfterUIModeExit = true;
+		g_startNewGamePending = true;
+		g_uiClosing = true;
+
+		const auto result = g_magelight->ReleaseUIMode(g_magelightMod);
+		// Denied here means a release has already been queued; UIModeExited is still on its way.
+		if (result != MAGELIGHT_API::Result::Ok && result != MAGELIGHT_API::Result::Denied) {
+			g_startAfterUIModeExit = false;
+			g_startNewGamePending = false;
+			g_uiClosing = false;
+			g_magelight->InvokeJS(g_difficultyView, "window.SOTNNewGame && window.SOTNNewGame.setBusy(false);");
+			SKSE::log::error("Could not release Magelight UI mode after difficulty confirmation (result {})",
+				static_cast<std::int32_t>(result));
+		}
+	}
+
+	void OnCancelGameThread(void*)
+	{
+		if (!g_magelight || !g_magelightReady || (!g_uiOpen && !g_uiPending) || g_uiClosing || g_startNewGamePending) {
+			return;
+		}
+
+		g_uiClosing = true;
+		const auto result = g_magelight->ReleaseUIMode(g_magelightMod);
+		// Denied means an exit is already queued. UIModeExited will hide the page.
+		if (result != MAGELIGHT_API::Result::Ok && result != MAGELIGHT_API::Result::Denied) {
+			g_uiClosing = false;
+			g_magelight->InvokeJS(g_difficultyView, "window.SOTNNewGame && window.SOTNNewGame.setBusy(false);");
+			SKSE::log::warn("Could not release Magelight UI mode on Cancel (result {})", static_cast<std::int32_t>(result));
+		}
+	}
+
+	void OnDifficultyConfirmFromJS(MAGELIGHT_API::ViewId, const char* a_argument, void*)
+	{
+		// JS listeners run on Magelight's render thread. Parse/copy the tiny JSON number here,
+		// then marshal all game-state work through Magelight's PostGameTask (never SKSE AddTask here).
+		if (!a_argument) {
+			g_magelight->InvokeJS(g_difficultyView, "window.SOTNNewGame && window.SOTNNewGame.setBusy(false);");
+			return;
+		}
+
+		const char* cursor = a_argument;
+		while (*cursor && std::isspace(static_cast<unsigned char>(*cursor))) {
+			++cursor;
+		}
+
+		char* end = nullptr;
+		const long parsed = std::strtol(cursor, &end, 10);
+		while (end && *end && std::isspace(static_cast<unsigned char>(*end))) {
+			++end;
+		}
+		if (cursor == end || (end && *end != '\0') || parsed < kMinimumDifficulty || parsed > kMaximumDifficulty) {
+			g_magelight->InvokeJS(g_difficultyView, "window.SOTNNewGame && window.SOTNNewGame.setBusy(false);");
+			SKSE::log::warn("Magelight sent an invalid difficulty payload: {}", a_argument);
+			return;
+		}
+
+		auto* payload = new std::int32_t(static_cast<std::int32_t>(parsed));
+		const auto result = g_magelight->PostGameTask(&OnConfirmGameThread, payload);
+		if (result != MAGELIGHT_API::Result::Ok) {
+			delete payload;
+			g_magelight->InvokeJS(g_difficultyView, "window.SOTNNewGame && window.SOTNNewGame.setBusy(false);");
+			SKSE::log::error("Could not queue difficulty confirmation on the game thread (result {})",
+				static_cast<std::int32_t>(result));
+		}
+	}
+
+	void OnDifficultyCancelFromJS(MAGELIGHT_API::ViewId, const char*, void*)
+	{
+		const auto result = g_magelight->PostGameTask(&OnCancelGameThread, nullptr);
+		if (result != MAGELIGHT_API::Result::Ok) {
+			g_magelight->InvokeJS(g_difficultyView, "window.SOTNNewGame && window.SOTNNewGame.setBusy(false);");
+			SKSE::log::error("Could not queue difficulty cancellation on the game thread (result {})",
+				static_cast<std::int32_t>(result));
+		}
+	}
+
+	[[nodiscard]] bool OpenDifficultyMenu()
+	{
+		if (!g_magelightReady || !g_magelight || !g_difficultyView) {
+			return false;
+		}
+		if (g_uiOpen || g_uiPending || g_startNewGamePending) {
+			return true;  // suppress duplicate NEW presses while the UI or launch is already pending
+		}
+
+		auto* collection = GetPreferenceCollection();
+		auto* setting = GetDifficultySetting(collection);
+		if (!collection || !setting) {
+			return false;
+		}
+
+		const auto currentDifficulty = ReadDifficulty(setting);
+
+		g_magelight->ShowView(g_difficultyView, true);
+
+		MagelightNewGame::SendToPage(g_magelight, g_difficultyView, currentDifficulty);
+
+		g_uiClosing = false;
+		g_uiPending = true;
+		const auto result = g_magelight->RequestUIMode(g_difficultyView, MAGELIGHT_API::kUIModeFlagNoTextEntry);
+		if (result != MAGELIGHT_API::Result::Ok) {
+			g_uiPending = false;
+			g_uiClosing = false;
+			g_magelight->ShowView(g_difficultyView, false);
+			SKSE::log::error(
+				"Magelight could not enter UI mode for the difficulty selector (result {}); falling back to vanilla confirmation",
+				static_cast<std::int32_t>(result));
+			return false;
+		}
+
+		SKSE::log::info("Requested Magelight UI mode for SOTN difficulty selector");
+		return true;
+	}
+
+	void NewGameButtonCallback(const RE::FxDelegateArgs& a_args)
+	{
+		if (g_uiOpen || g_uiPending || g_startNewGamePending) {
+			return;
+		}
+
+		if (!OpenDifficultyMenu()) {
+			// Dependency/API unavailable or immediate UI-mode refusal: use the original vanilla confirmation.
+			if (g_originalNewGameButtonCallback) {
+				g_originalNewGameButtonCallback(a_args);
+			} else {
+				SKSE::log::error("Magelight selector unavailable and the original NEW callback is null");
+			}
+		}
+	}
+
+	// The vanilla StartMenu calls this callback after FadeOutAndCall("StartNewGame").
+	// Forward it to the original engine callback, then release the pending guard.
+	void StartNewGameCallback(const RE::FxDelegateArgs& a_args)
+	{
+		const auto original = g_originalStartNewGameCallback;
+		if (original) {
+			original(a_args);
+		} else {
+			SKSE::log::error("StartNewGame callback was invoked, but the original callback pointer is null");
+		}
+
+		g_startNewGamePending = false;
+		SKSE::log::info("Vanilla StartNewGame callback dispatched; pending guard reset");
+	}
+
+	// MainMenu::Accept registers the GameDelegate callbacks through this processor.
+	class MainMenuCallbackProcessorProxy final : public RE::FxDelegateHandler::CallbackProcessor
+	{
+	public:
+		explicit MainMenuCallbackProcessorProxy(RE::FxDelegateHandler::CallbackProcessor* a_target) : _target(a_target) {}
+
+		void Process(const RE::GString& a_methodName, RE::FxDelegateHandler::CallbackFn* a_method) override
+		{
+			if (a_methodName == "NEW") {
+				g_originalNewGameButtonCallback = a_method;
+				_target->Process(a_methodName, &NewGameButtonCallback);
+				SKSE::log::info("Replaced vanilla MainMenu GameDelegate callback: NEW (Magelight UI with vanilla fallback)");
+				return;
+			}
+
+			if (a_methodName == "StartNewGame") {
+				g_originalStartNewGameCallback = a_method;
+				_target->Process(a_methodName, &StartNewGameCallback);
+				SKSE::log::info("Wrapped vanilla MainMenu GameDelegate callback: StartNewGame");
+				return;
+			}
+
+			_target->Process(a_methodName, a_method);
+		}
+
+	private:
+		RE::FxDelegateHandler::CallbackProcessor* _target;
+	};
+
+	void AcceptHook(RE::MainMenu* a_menu, RE::FxDelegateHandler::CallbackProcessor* a_processor)
+	{
+		if (!a_processor) {
+			g_originalAccept(a_menu, a_processor);
+			return;
+		}
+
+		MainMenuCallbackProcessorProxy proxy(a_processor);
+		g_originalAccept(a_menu, &proxy);
+	}
+
+	bool Initialize()
+	{
+		const auto exeBase = reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
+		if (!exeBase) {
+			SKSE::log::error("Could not resolve SkyrimSE.exe image base");
+			return false;
+		}
+
+		REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_MainMenu[0] };
+		const auto actualVTable = vtable.address();
+		const auto expectedVTable = exeBase + kExpectedMainMenuVTableRva;
+		if (actualVTable != expectedVTable) {
+			SKSE::log::critical("MainMenu vtable mismatch: Address Library resolved {:016X}, expected {:016X}; refusing to patch",
+				actualVTable, expectedVTable);
+			return false;
+		}
+
+		const auto actualAccept = *reinterpret_cast<const std::uintptr_t*>(actualVTable + sizeof(std::uintptr_t));
+		const auto expectedAccept = exeBase + kExpectedAcceptRva;
+		if (actualAccept != expectedAccept) {
+			SKSE::log::critical("MainMenu::Accept mismatch: slot 1 is {:016X}, expected {:016X}; refusing to patch", actualAccept,
+				expectedAccept);
+			return false;
+		}
+
+		g_originalAccept = vtable.write_vfunc(1, &AcceptHook);
+		SKSE::log::info("MainMenu::Accept hook installed at vtable {:016X}, original {:016X}", actualVTable,
+			g_originalAccept.address());
+
+		// The engine hook is now known-good. Register Magelight afterward so a failed
+		// RVA/runtime check cannot leave an unused overlay registered in the UI host.
+		// If Magelight is missing or unsupported, NEW safely falls back to vanilla.
+		const bool magelightInitialized = InitializeMagelight();
+		if (!magelightInitialized) {
+			SKSE::log::warn("SOTN Magelight UI initialization failed; vanilla NEW confirmation will be used");
+		}
+		return true;
+	}
+}
+
 static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 {
 	if (!message) {
@@ -3584,10 +4191,11 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 
 	switch (message->type) {
 	case SKSE::MessagingInterface::kPostLoad:
-		SKSE::GetTaskInterface()->AddTask([] { UpdateValues("POST LOAD"); });
-		LogInfo("Received SKSE kPostLoad; checking SegmentedHUD.dll.");
-		if (!InstallHook()) {
-			LogWarn("Segmented HUD compatibility hooks are inactive. The original HUD remains unmodified by this plugin.");
+		SKSE::GetTaskInterface()->AddTask([] { RecalculateStats("POST LOAD"); });
+		SegmentedHud::LogInfo("Received SKSE kPostLoad; checking SegmentedHUD.dll.");
+		if (!SegmentedHud::InstallHook()) {
+			SegmentedHud::LogWarn(
+				"Segmented HUD compatibility hooks are inactive. The original HUD remains unmodified by this plugin.");
 		}
 		break;
 
@@ -3602,6 +4210,8 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 		Hook::Initialize();
 
 		VirtualAmmo::Initialize();
+
+		NewGame::Initialize();
 		break;
 
 	case SKSE::MessagingInterface::kPreLoadGame:
@@ -3610,13 +4220,11 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 		break;
 
 	case SKSE::MessagingInterface::kPostLoadGame:
-		SKSE::log::info("PrismaUICode: Save loaded");
 
 		PrismaUICode::g_playerWorldReady.store(false);
 		break;
 
 	case SKSE::MessagingInterface::kNewGame:
-		SKSE::log::info("PrismaUICode: New game");
 
 		PrismaUICode::g_playerWorldReady.store(false);
 		break;
@@ -3641,5 +4249,7 @@ extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_s
 	return true;
 }
 //reqs
+//sksemenuframework
 //prismaui
+//magelightui
 //segmented hud
