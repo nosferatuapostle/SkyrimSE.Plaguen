@@ -3,8 +3,8 @@
 #include <string>
 #include <system_error>
 #include <SKSEMenuFramework.h>
-#include <PrismaUI_API.h>
 #include <MagelightUI_API.h>
+#include <API_ActorValueGenerator.h>
 
 extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Query(const SKSE::QueryInterface* a_skse, SKSE::PluginInfo* a_info)
 {
@@ -104,40 +104,48 @@ namespace Plugin
 	inline constexpr std::string_view kPlaguen = "Plaguen.esp";
 }
 
-namespace K
+namespace KEY
 {
 	namespace RACE
 	{
-		inline constexpr Key kArgonian{ 0x13740, Plugin::kSkyrim };
-		inline constexpr Key kBreton{ 0x13741, Plugin::kSkyrim };
-		inline constexpr Key kDarkElf{ 0x13742, Plugin::kSkyrim };
-		inline constexpr Key kHighElf{ 0x13743, Plugin::kSkyrim };
-		inline constexpr Key kImperial{ 0x13744, Plugin::kSkyrim };
-		inline constexpr Key kKhajiit{ 0x13745, Plugin::kSkyrim };
-		inline constexpr Key kNord{ 0x13746, Plugin::kSkyrim };
-		inline constexpr Key kOrc{ 0x13747, Plugin::kSkyrim };
-		inline constexpr Key kRedguard{ 0x13748, Plugin::kSkyrim };
-		inline constexpr Key kWoodElf{ 0x13749, Plugin::kSkyrim };
+		inline constexpr Key Argonian{ 0x13740, Plugin::kSkyrim };
+		inline constexpr Key Breton{ 0x13741, Plugin::kSkyrim };
+		inline constexpr Key DarkElf{ 0x13742, Plugin::kSkyrim };
+		inline constexpr Key HighElf{ 0x13743, Plugin::kSkyrim };
+		inline constexpr Key Imperial{ 0x13744, Plugin::kSkyrim };
+		inline constexpr Key Khajiit{ 0x13745, Plugin::kSkyrim };
+		inline constexpr Key Nord{ 0x13746, Plugin::kSkyrim };
+		inline constexpr Key Orc{ 0x13747, Plugin::kSkyrim };
+		inline constexpr Key Redguard{ 0x13748, Plugin::kSkyrim };
+		inline constexpr Key WoodElf{ 0x13749, Plugin::kSkyrim };
 
-		inline constexpr Key kArgonianVampire{ 0x8883a, Plugin::kSkyrim };
-		inline constexpr Key kBretonVampire{ 0x8883c, Plugin::kSkyrim };
-		inline constexpr Key kDarkElfVampire{ 0x8883d, Plugin::kSkyrim };
-		inline constexpr Key kHighElfVampire{ 0x88840, Plugin::kSkyrim };
-		inline constexpr Key kImperialVampire{ 0x88844, Plugin::kSkyrim };
-		inline constexpr Key kKhajiitVampire{ 0x88845, Plugin::kSkyrim };
-		inline constexpr Key kNordVampire{ 0x88794, Plugin::kSkyrim };
-		inline constexpr Key kOrcVampire{ 0xa82b9, Plugin::kSkyrim };
-		inline constexpr Key kRedguardVampire{ 0x88846, Plugin::kSkyrim };
-		inline constexpr Key kWoodElfVampire{ 0x88884, Plugin::kSkyrim };
+		inline constexpr Key ArgonianVampire{ 0x8883a, Plugin::kSkyrim };
+		inline constexpr Key BretonVampire{ 0x8883c, Plugin::kSkyrim };
+		inline constexpr Key DarkElfVampire{ 0x8883d, Plugin::kSkyrim };
+		inline constexpr Key HighElfVampire{ 0x88840, Plugin::kSkyrim };
+		inline constexpr Key ImperialVampire{ 0x88844, Plugin::kSkyrim };
+		inline constexpr Key KhajiitVampire{ 0x88845, Plugin::kSkyrim };
+		inline constexpr Key NordVampire{ 0x88794, Plugin::kSkyrim };
+		inline constexpr Key OrcVampire{ 0xa82b9, Plugin::kSkyrim };
+		inline constexpr Key RedguardVampire{ 0x88846, Plugin::kSkyrim };
+		inline constexpr Key WoodElfVampire{ 0x88884, Plugin::kSkyrim };
+
+		inline constexpr Key Draugr{ 0xD53, Plugin::kSkyrim };
+		inline constexpr Key Dragon{ 0x12E82, Plugin::kSkyrim };
+		inline constexpr Key BearBrown{ 0x131E7, Plugin::kSkyrim };
+		inline constexpr Key BearBlack{ 0x131E8, Plugin::kSkyrim };
+		inline constexpr Key BearSnow{ 0x131E9, Plugin::kSkyrim };
+		inline constexpr Key Chaurus{ 0x131EB, Plugin::kSkyrim };
+		inline constexpr Key Elk{ 0x131ED, Plugin::kSkyrim };
 	}
 
 	namespace MGEF
 	{
-		inline constexpr Key kWarriorStone{ 0xE5F4B, Plugin::kSkyrim };
-		inline constexpr Key kMageStone{ 0xE5F48, Plugin::kSkyrim };
-		inline constexpr Key kThiefStone{ 0xE5F44, Plugin::kSkyrim };
+		inline constexpr Key WarriorStone{ 0xE5F4B, Plugin::kSkyrim };
+		inline constexpr Key MageStone{ 0xE5F48, Plugin::kSkyrim };
+		inline constexpr Key ThiefStone{ 0xE5F44, Plugin::kSkyrim };
 
-		inline constexpr Key kArmorHealth{ 0x1027, Plugin::kPlaguen };
+		inline constexpr Key ArmorHealth{ 0x1027, Plugin::kPlaguen };
 	}
 }
 
@@ -157,27 +165,30 @@ namespace
 	};
 
 	constexpr RaceEntry kRaceTable[] = {
-		{ K::RACE::kArgonian, { 4, 2, 5 } },
-		{ K::RACE::kBreton, { 2, 5, 4 } },
-		{ K::RACE::kDarkElf, { 3, 5, 5 } },
-		{ K::RACE::kHighElf, { 2, 6, 3 } },
-		{ K::RACE::kImperial, { 3, 3, 5 } },
-		{ K::RACE::kKhajiit, { 3, 2, 6 } },
-		{ K::RACE::kNord, { 4, 2, 5 } },
-		{ K::RACE::kOrc, { 5, 1, 5 } },
-		{ K::RACE::kRedguard, { 4, 2, 5 } },
-		{ K::RACE::kWoodElf, { 2, 3, 4 } },
+		{ KEY::RACE::Argonian, { 4, 2, 5 } },
+		{ KEY::RACE::Breton, { 2, 5, 4 } },
+		{ KEY::RACE::DarkElf, { 3, 5, 5 } },
+		{ KEY::RACE::HighElf, { 2, 6, 3 } },
+		{ KEY::RACE::Imperial, { 3, 3, 5 } },
+		{ KEY::RACE::Khajiit, { 3, 2, 6 } },
+		{ KEY::RACE::Nord, { 4, 2, 5 } },
+		{ KEY::RACE::Orc, { 5, 1, 5 } },
+		{ KEY::RACE::Redguard, { 4, 2, 5 } },
+		{ KEY::RACE::WoodElf, { 2, 3, 4 } },
 
-		{ K::RACE::kArgonianVampire, { 5, 3, 6 } },
-		{ K::RACE::kBretonVampire, { 3, 6, 5 } },
-		{ K::RACE::kDarkElfVampire, { 4, 6, 6 } },
-		{ K::RACE::kHighElfVampire, { 3, 7, 4 } },
-		{ K::RACE::kImperialVampire, { 4, 4, 6 } },
-		{ K::RACE::kKhajiitVampire, { 4, 3, 7 } },
-		{ K::RACE::kNordVampire, { 5, 3, 6 } },
-		{ K::RACE::kOrcVampire, { 6, 2, 6 } },
-		{ K::RACE::kRedguardVampire, { 5, 3, 6 } },
-		{ K::RACE::kWoodElfVampire, { 3, 4, 5 } },
+		{ KEY::RACE::ArgonianVampire, { 5, 3, 6 } },
+		{ KEY::RACE::BretonVampire, { 3, 6, 5 } },
+		{ KEY::RACE::DarkElfVampire, { 4, 6, 6 } },
+		{ KEY::RACE::HighElfVampire, { 3, 7, 4 } },
+		{ KEY::RACE::ImperialVampire, { 4, 4, 6 } },
+		{ KEY::RACE::KhajiitVampire, { 4, 3, 7 } },
+		{ KEY::RACE::NordVampire, { 5, 3, 6 } },
+		{ KEY::RACE::OrcVampire, { 6, 2, 6 } },
+		{ KEY::RACE::RedguardVampire, { 5, 3, 6 } },
+		{ KEY::RACE::WoodElfVampire, { 3, 4, 5 } },
+
+		{ KEY::RACE::Draugr, { 5, 0, 6 } },
+		{ KEY::RACE::Dragon, { 20, 30, 50 } },
 	};
 
 	bool TryGetRaceStats(RE::TESRace* race, Stats& outData)
@@ -216,8 +227,6 @@ namespace
 			} else {
 				const float delta = newValue - existingEffect->magnitude;
 
-				SKSE::log::info("[RecalculateEffectMagnitude] delta = {}, to {}", delta, actor->GetDisplayFullName());
-
 				if (std::abs(delta) > 0.001f) {
 					valueEffect->ModifyActorValue(actor, delta, RE::ActorValue::kHealth);
 				}
@@ -226,12 +235,6 @@ namespace
 				valueEffect->value = newValue;
 			}
 		}
-		//else if (newValue > 0.0f) {
-		//	if (auto* caster = actor->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant)) {
-		//		SKSE::log::info("[RecalculateEffectMagnitude] mgef with new value = {}, to {}", newValue, actor->GetDisplayFullName());
-		//		caster->CastSpellImmediate(spell, false, actor, 1.0f, false, newValue, actor);
-		//	}
-		//}
 	}
 
 	void RecalculateArmorHealth(RE::Actor* actor, RE::EffectSetting* mgef)
@@ -239,39 +242,39 @@ namespace
 		RecalculateEffectMagnitude(actor, mgef, std::max(0.0f, actor->GetActorValueMax(RE::ActorValue::kDamageResist)));
 	}
 
-	void RecalculateStats(RE::Actor* actor, const std::string debugMessage = "")
+	Stats RecalculateStats(RE::Actor* actor)
 	{
-		auto race = actor->race;
 		Stats stats;
 
-		if (!TryGetRaceStats(race, stats)) {
+		if (!TryGetRaceStats(actor->race, stats)) {
 			SKSE::log::warn("Unknown race 0x{:08X} - name: {}, race: {}", actor->race->formID, actor->GetDisplayFullName(),
 				actor->race->GetFullName());
-			return;
+			return { 0.0, 0.0, 0.0 };
 		}
 
-		auto warriorStone = Get<RE::EffectSetting>(K::MGEF::kWarriorStone);
-		auto mageStone = Get<RE::EffectSetting>(K::MGEF::kMageStone);
-		auto thiefStone = Get<RE::EffectSetting>(K::MGEF::kThiefStone);
+		return stats;
+	}
 
-		if (actor->HasMagicEffect(warriorStone)) {
-			stats.hp += 1.0f;
-		} else if (actor->HasMagicEffect(mageStone)) {
-			stats.mp += 1.0f;
-		} else if (actor->HasMagicEffect(thiefStone)) {
-			stats.st += 1.0f;
-		}
-
-		//auto* armorSpell = Get<RE::SpellItem>(K::SPEL::kArmorHealth);
-		auto* armorMgef = Get<RE::EffectSetting>(K::MGEF::kArmorHealth);
-		
-		RecalculateArmorHealth(actor, armorMgef);
-		
+	void SetBaseStats(RE::Actor* actor, const std::string debugMessage = "")
+	{
+		auto race = actor->race;
 		auto level = actor->GetLevel();
 
-		float hp = race->data.startingHealth + (level - 1) * stats.hp;
-		float mp = race->data.startingMagicka + (level - 1) * stats.mp;
-		float st = race->data.startingStamina + (level - 1) * stats.st;
+		auto avhpperlevel = RE::GetActorValueIDFromName("healthperlevel");
+		auto avmpperlevel = RE::GetActorValueIDFromName("magickaperlevel");
+		auto avstperlevel = RE::GetActorValueIDFromName("staminaperlevel");
+
+		auto lvlhp = actor->GetActorValue(avhpperlevel);
+		auto lvlmp = actor->GetActorValue(avmpperlevel);
+		auto lvlst = actor->GetActorValue(avstperlevel);
+
+		actor->SetBaseActorValue(avhpperlevel, 0.0f);
+		actor->SetBaseActorValue(avmpperlevel, 0.0f);
+		actor->SetBaseActorValue(avstperlevel, 0.0f);
+
+		float hp = race->data.startingHealth + (level - 1) * lvlhp;
+		float mp = race->data.startingMagicka + (level - 1) * lvlmp;
+		float st = race->data.startingStamina + (level - 1) * lvlst;
 
 		float oldHP = actor->GetBaseActorValue(RE::ActorValue::kHealth);
 		float oldMP = actor->GetBaseActorValue(RE::ActorValue::kMagicka);
@@ -281,718 +284,44 @@ namespace
 		actor->SetBaseActorValue(RE::ActorValue::kMagicka, mp);
 		actor->SetBaseActorValue(RE::ActorValue::kStamina, st);
 
+		actor->SetBaseActorValue(RE::ActorValue::kHealRate, race->data.healthRegen);
+		actor->SetBaseActorValue(RE::ActorValue::kMagickaRate, race->data.magickaRegen);
+		actor->SetBaseActorValue(RE::ActorValue::kStaminaRate, race->data.staminaRegen);
+
 		actor->SetBaseActorValue(RE::ActorValue::kCarryWeight, race->data.baseCarryWeight + hp);
 		actor->SetBaseActorValue(RE::ActorValue::kUnarmedDamage, race->data.unarmedDamage + hp * 0.04f);
 
+		actor->SetBaseActorValue(RE::ActorValue::kCriticalChance, 7.0f);
+
+		auto* armorMgef = Get<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
+		RecalculateArmorHealth(actor, armorMgef);
+
 		if (!debugMessage.empty()) {
+			SKSE::log::info("=======================================");
 			SKSE::log::info("{}", debugMessage);
 			SKSE::log::info("Name: {}, Race: {}, {} lvl", actor->GetDisplayFullName(), actor->race->GetFullName(), level);
-			SKSE::log::info("HEALTH: {} => {}", oldHP, hp);
-			SKSE::log::info("MAGICKA: {} => {}", oldMP, mp);
-			SKSE::log::info("STAMINA: {} => {}", oldST, st);
+			SKSE::log::info("HEALTH: {} => {}, MAX_HEALTH: {}, lvlhp: {}", oldHP, hp, actor->GetActorValueMax(RE::ActorValue::kHealth), lvlhp);
+			SKSE::log::info("MAGICKA: {} => {}, MAX_MAGICKA: {}, lvlmp: {}", oldMP, mp, actor->GetActorValueMax(RE::ActorValue::kMagicka), lvlmp);
+			SKSE::log::info("STAMINA: {} => {}, MAX_STAMINA: {}, lvlst: {}", oldST, st, actor->GetActorValueMax(RE::ActorValue::kStamina), lvlst);
+			SKSE::log::info("=======================================");
 		}
 	}
 
-	static void RecalculateStats(const std::string debugMessage = "")
+	void SetBaseStats(const std::string debugMessage = "")
 	{
-		RecalculateStats(RE::PlayerCharacter::GetSingleton(), debugMessage);
-	}
-}
-
-namespace PrismaUICode
-{
-	using PrismaInterface = PRISMA_UI_API::IVPrismaUI1;
-
-	inline PrismaInterface* g_prismaUI = nullptr;
-	inline PrismaView g_view = 0;
-
-	inline bool g_viewReady = false;
-
-	inline std::mutex g_viewMutex;
-	inline std::mutex g_combatMutex;
-
-	inline std::unordered_map<RE::FormID, RE::ACTOR_COMBAT_STATE> g_combatants;
-
-	inline RE::ACTOR_COMBAT_STATE g_playerCombatState = RE::ACTOR_COMBAT_STATE::kNone;
-
-	inline std::uint32_t g_lastLevel = 0;
-	inline float g_lastXP = -1.0f;
-	inline float g_lastRequiredXP = -1.0f;
-
-	inline float g_resourceUpdateTimer = 0.0f;
-	inline float g_targetUpdateTimer = 0.0f;
-	inline std::array<float, 6> g_lastResources{ -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f };
-	// Keep the last hostile actor selected by the player's combat target.
-	// Losing the current target reference must not immediately hide the enemy HUD.
-	inline RE::NiPointer<RE::Actor> g_lockedEnemyTarget;
-	inline RE::FormID g_lastTargetID = 0;
-	inline float g_lastTargetHealth = -1.0f;
-	inline float g_lastTargetMaxHealth = -1.0f;
-
-	inline std::atomic_bool g_viewHidden{ true };
-	inline std::atomic_bool g_playerWorldReady{ false };
-
-	inline std::atomic_uint32_t g_transientHideMenuCount{ 0 };
-
-	inline float g_visibilityTimer = 0.0f;
-
-	constexpr float kVisibilityCheckInterval = 0.5f;
-
-	static constexpr std::array<std::string_view, 20> kHiddenMenus = { RE::InventoryMenu::MENU_NAME, RE::MagicMenu::MENU_NAME,
-		RE::MapMenu::MENU_NAME, RE::StatsMenu::MENU_NAME, RE::JournalMenu::MENU_NAME, RE::TweenMenu::MENU_NAME,
-		RE::ContainerMenu::MENU_NAME, RE::BarterMenu::MENU_NAME, RE::GiftMenu::MENU_NAME, RE::DialogueMenu::MENU_NAME,
-		RE::LockpickingMenu::MENU_NAME, RE::BookMenu::MENU_NAME, RE::FavoritesMenu::MENU_NAME, RE::Console::MENU_NAME,
-		RE::CraftingMenu::MENU_NAME, RE::TrainingMenu::MENU_NAME, RE::SleepWaitMenu::MENU_NAME, RE::RaceSexMenu::MENU_NAME,
-		RE::LevelUpMenu::MENU_NAME, RE::LoadingMenu::MENU_NAME };
-
-	static constexpr std::array<std::string_view, 4> kTransientHideTokens = { "photo", "screenshot", "capture", "freecamera" };
-
-	static void Invoke(const std::string& a_script)
-	{
-		std::scoped_lock lock(g_viewMutex);
-
-		if (!g_prismaUI || !g_viewReady || !g_view) {
-			return;
-		}
-
-		g_prismaUI->Invoke(g_view, a_script.c_str());
-	}
-
-	struct HudSettings
-	{
-		bool playerEnabled{ true };
-		bool enemyEnabled{ true };
-		bool showHealth{ true };
-		bool showMagicka{ true };
-		bool showStamina{ true };
-		bool showExperience{ true };
-
-		float playerLeft{ 3.0f };
-		float playerBottom{ 3.0f };
-		float playerScale{ 1.0f };
-		float playerOpacity{ 0.90f };
-		float resourceWidth{ 228.0f };
-		float diamondSize{ 65.0f };
-
-		float enemyLeft{ 50.0f };
-		float enemyTop{ 12.5f };
-		float enemyScale{ 1.0f };
-		float enemyOpacity{ 0.92f };
-		float enemyWidth{ 300.0f };
-	};
-
-	inline HudSettings g_hudSettings{};
-	inline std::mutex g_hudSettingsMutex;
-	inline bool g_menuRegistered = false;
-	inline SKSEMenuFramework::Model::Event* g_menuEvent = nullptr;
-
-	static std::filesystem::path GetSettingsPath()
-	{
-		if (auto logDirectory = SKSE::log::log_directory(); logDirectory) {
-			return *logDirectory / "SOTNCombatHUD.ini";
-		}
-		return std::filesystem::current_path() / "Data" / "SKSE" / "Plugins" / "SOTNCombatHUD.ini";
-	}
-
-	static bool ReadBoolSetting(const char* section, const char* key, bool fallback, const std::string& path)
-	{
-		return GetPrivateProfileIntA(section, key, fallback ? 1 : 0, path.c_str()) != 0;
-	}
-
-	static float ReadFloatSetting(const char* section, const char* key, float fallback, float minimum, float maximum,
-		const std::string& path)
-	{
-		char value[64]{};
-		const auto defaultValue = std::to_string(fallback);
-		GetPrivateProfileStringA(section, key, defaultValue.c_str(), value, static_cast<DWORD>(sizeof(value)), path.c_str());
-		try {
-			return std::clamp(std::stof(value), minimum, maximum);
-		} catch (...) {
-			return fallback;
-		}
-	}
-
-	static void LoadHudSettings()
-	{
-		const auto path = GetSettingsPath().string();
-		HudSettings settings{};
-
-		settings.playerEnabled = ReadBoolSetting("Visibility", "PlayerHUD", settings.playerEnabled, path);
-		settings.enemyEnabled = ReadBoolSetting("Visibility", "EnemyHUD", settings.enemyEnabled, path);
-		settings.showHealth = ReadBoolSetting("Visibility", "Health", settings.showHealth, path);
-		settings.showMagicka = ReadBoolSetting("Visibility", "Magicka", settings.showMagicka, path);
-		settings.showStamina = ReadBoolSetting("Visibility", "Stamina", settings.showStamina, path);
-		settings.showExperience = ReadBoolSetting("Visibility", "Experience", settings.showExperience, path);
-
-		settings.playerLeft = ReadFloatSetting("PlayerHUD", "Left", settings.playerLeft, 0.0f, 40.0f, path);
-		settings.playerBottom = ReadFloatSetting("PlayerHUD", "Bottom", settings.playerBottom, 0.0f, 35.0f, path);
-		settings.playerScale = ReadFloatSetting("PlayerHUD", "Scale", settings.playerScale, 0.50f, 2.00f, path);
-		settings.playerOpacity = ReadFloatSetting("PlayerHUD", "Opacity", settings.playerOpacity, 0.10f, 1.00f, path);
-		settings.resourceWidth = ReadFloatSetting("PlayerHUD", "ResourceWidth", settings.resourceWidth, 120.0f, 520.0f, path);
-		settings.diamondSize = ReadFloatSetting("PlayerHUD", "DiamondSize", settings.diamondSize, 40.0f, 120.0f, path);
-
-		settings.enemyLeft = ReadFloatSetting("EnemyHUD", "Left", settings.enemyLeft, 0.0f, 100.0f, path);
-		settings.enemyTop = ReadFloatSetting("EnemyHUD", "Top", settings.enemyTop, 0.0f, 45.0f, path);
-		settings.enemyScale = ReadFloatSetting("EnemyHUD", "Scale", settings.enemyScale, 0.50f, 2.00f, path);
-		settings.enemyOpacity = ReadFloatSetting("EnemyHUD", "Opacity", settings.enemyOpacity, 0.10f, 1.00f, path);
-		settings.enemyWidth = ReadFloatSetting("EnemyHUD", "Width", settings.enemyWidth, 160.0f, 700.0f, path);
-
-		{
-			std::scoped_lock lock(g_hudSettingsMutex);
-			g_hudSettings = settings;
-		}
-		SKSE::log::info("PrismaUICode: HUD settings loaded from {}", path);
-	}
-
-	static void SaveHudSettings()
-	{
-		HudSettings settings;
-		{
-			std::scoped_lock lock(g_hudSettingsMutex);
-			settings = g_hudSettings;
-		}
-
-		const auto settingsPath = GetSettingsPath();
-		std::error_code ec;
-		std::filesystem::create_directories(settingsPath.parent_path(), ec);
-		const auto path = settingsPath.string();
-
-		auto writeBool = [&path](const char* section, const char* key, bool value) {
-			WritePrivateProfileStringA(section, key, value ? "1" : "0", path.c_str());
-		};
-		auto writeFloat = [&path](const char* section, const char* key, float value) {
-			const auto text = std::to_string(value);
-			WritePrivateProfileStringA(section, key, text.c_str(), path.c_str());
-		};
-
-		writeBool("Visibility", "PlayerHUD", settings.playerEnabled);
-		writeBool("Visibility", "EnemyHUD", settings.enemyEnabled);
-		writeBool("Visibility", "Health", settings.showHealth);
-		writeBool("Visibility", "Magicka", settings.showMagicka);
-		writeBool("Visibility", "Stamina", settings.showStamina);
-		writeBool("Visibility", "Experience", settings.showExperience);
-
-		writeFloat("PlayerHUD", "Left", settings.playerLeft);
-		writeFloat("PlayerHUD", "Bottom", settings.playerBottom);
-		writeFloat("PlayerHUD", "Scale", settings.playerScale);
-		writeFloat("PlayerHUD", "Opacity", settings.playerOpacity);
-		writeFloat("PlayerHUD", "ResourceWidth", settings.resourceWidth);
-		writeFloat("PlayerHUD", "DiamondSize", settings.diamondSize);
-
-		writeFloat("EnemyHUD", "Left", settings.enemyLeft);
-		writeFloat("EnemyHUD", "Top", settings.enemyTop);
-		writeFloat("EnemyHUD", "Scale", settings.enemyScale);
-		writeFloat("EnemyHUD", "Opacity", settings.enemyOpacity);
-		writeFloat("EnemyHUD", "Width", settings.enemyWidth);
-		SKSE::log::info("PrismaUICode: HUD settings saved to {}", path);
-	}
-
-	static std::string BuildSettingsScript(const HudSettings& s)
-	{
-		return fmt::format(
-			"window.applyHudSettings({{playerEnabled:{},enemyEnabled:{},showHealth:{},showMagicka:{},showStamina:{},"
-		    "showExperience:{},"
-			"playerLeft:{},playerBottom:{},playerScale:{},playerOpacity:{},resourceWidth:{},diamondSize:{},"
-			"enemyLeft:{},enemyTop:{},enemyScale:{},enemyOpacity:{},enemyWidth:{}}})",
-			s.playerEnabled ? "true" : "false", s.enemyEnabled ? "true" : "false", s.showHealth ? "true" : "false",
-			s.showMagicka ? "true" : "false", s.showStamina ? "true" : "false", s.showExperience ? "true" : "false", s.playerLeft,
-			s.playerBottom, s.playerScale, s.playerOpacity, s.resourceWidth, s.diamondSize, s.enemyLeft, s.enemyTop, s.enemyScale,
-			s.enemyOpacity, s.enemyWidth);
-	}
-
-	static void ApplyHudSettingsLive(const HudSettings& settings)
-	{
-		if (auto* task = SKSE::GetTaskInterface()) {
-			task->AddTask([settings]() { Invoke(BuildSettingsScript(settings)); });
-		} else {
-			Invoke(BuildSettingsScript(settings));
-		}
-	}
-
-	static void __stdcall RenderHudSettingsMenu()
-	{
-		HudSettings settings;
-		{
-			std::scoped_lock lock(g_hudSettingsMutex);
-			settings = g_hudSettings;
-		}
-
-		bool changed = false;
-		ImGuiMCP::Text("SOTN HUD");
-		ImGuiMCP::Separator();
-
-		if (ImGuiMCP::CollapsingHeader("Visability")) {
-			changed |= ImGuiMCP::Checkbox("HUD Player", &settings.playerEnabled);
-			changed |= ImGuiMCP::Checkbox("HUD Enemy", &settings.enemyEnabled);
-			ImGuiMCP::Separator();
-			changed |= ImGuiMCP::Checkbox("Health", &settings.showHealth);
-			changed |= ImGuiMCP::Checkbox("Magicka", &settings.showMagicka);
-			changed |= ImGuiMCP::Checkbox("Stamina", &settings.showStamina);
-			changed |= ImGuiMCP::Checkbox("Experience", &settings.showExperience);
-		}
-
-		if (ImGuiMCP::CollapsingHeader("HUD Player")) {
-			ImGuiMCP::Text("Position");
-			changed |= ImGuiMCP::SliderFloat("Left (%)", &settings.playerLeft, 0.0f, 40.0f, "%.1f");
-			changed |= ImGuiMCP::SliderFloat("Bottom (%)", &settings.playerBottom, 0.0f, 35.0f, "%.1f");
-			ImGuiMCP::Separator();
-			ImGuiMCP::Text("Size and Opacity");
-			changed |= ImGuiMCP::SliderFloat("Scale", &settings.playerScale, 0.50f, 2.00f, "%.2f");
-			changed |= ImGuiMCP::SliderFloat("Opacity", &settings.playerOpacity, 0.10f, 1.00f, "%.2f");
-			changed |= ImGuiMCP::SliderFloat("Width Stats", &settings.resourceWidth, 120.0f, 520.0f, "%.0f px");
-			changed |= ImGuiMCP::SliderFloat("Diamond Size", &settings.diamondSize, 40.0f, 120.0f, "%.0f px");
-		}
-
-		if (ImGuiMCP::CollapsingHeader("HUD Enemy")) {
-			ImGuiMCP::Text("Position");
-			changed |= ImGuiMCP::SliderFloat("Left (%)", &settings.enemyLeft, 0.0f, 100.0f, "%.1f");
-			changed |= ImGuiMCP::SliderFloat("Top (%)", &settings.enemyTop, 0.0f, 45.0f, "%.1f");
-			ImGuiMCP::Separator();
-			ImGuiMCP::Text("Size and Opacity");
-			changed |= ImGuiMCP::SliderFloat("Scale##enemy", &settings.enemyScale, 0.50f, 2.00f, "%.2f");
-			changed |= ImGuiMCP::SliderFloat("Opacity##enemy", &settings.enemyOpacity, 0.10f, 1.00f, "%.2f");
-			changed |= ImGuiMCP::SliderFloat("Width##enemy", &settings.enemyWidth, 160.0f, 700.0f, "%.0f px");
-		}
-
-		ImGuiMCP::Separator();
-		if (ImGuiMCP::Button("Reset Settings")) {
-			settings = HudSettings{};
-			changed = true;
-		}
-		ImGuiMCP::SameLine();
-		if (ImGuiMCP::Button("Save Settings")) {
-			{
-				std::scoped_lock lock(g_hudSettingsMutex);
-				g_hudSettings = settings;
-			}
-			SaveHudSettings();
-		}
-
-		if (changed) {
-			{
-				std::scoped_lock lock(g_hudSettingsMutex);
-				g_hudSettings = settings;
-			}
-			ApplyHudSettingsLive(settings);
-		}
-	}
-
-	static void __stdcall OnMenuFrameworkEvent(SKSEMenuFramework::Model::EventType eventType)
-	{
-		if (eventType == SKSEMenuFramework::Model::kCloseMenu) {
-			SaveHudSettings();
-		}
-	}
-
-	static void TryRegisterHudSettingsMenu()
-	{
-		if (g_menuRegistered || !GetMenuFrameworkModule()) {
-			return;
-		}
-
-		SKSEMenuFramework::SetSection("Symphony of the Night");
-		SKSEMenuFramework::AddSectionItem("Combat HUD", RenderHudSettingsMenu);
-		g_menuEvent = SKSEMenuFramework::AddEvent(OnMenuFrameworkEvent, 0.0f);
-		g_menuRegistered = true;
-		SKSE::log::info("PrismaUICode: SKSE Menu Framework settings page registered (v{})",
-			SKSEMenuFramework::GetMenuFrameworkVersion());
-	}
-
-	static void SetGameFade(bool a_fadingToBlack)
-	{
-		Invoke(std::string("window.setGameFade(") + (a_fadingToBlack ? "true" : "false") + ")");
-	}
-
-	static void SetCombatState(RE::ACTOR_COMBAT_STATE a_state)
-	{
-		switch (a_state) {
-		case RE::ACTOR_COMBAT_STATE::kCombat:
-			Invoke("window.setCombatState('combat')");
-			break;
-
-		case RE::ACTOR_COMBAT_STATE::kSearching:
-			Invoke("window.setCombatState('searching')");
-			break;
-
-		default:
-			Invoke("window.setCombatState('idle')");
-			break;
-		}
-	}
-
-	static void RefreshCombatState()
-	{
-		RE::ACTOR_COMBAT_STATE newState = RE::ACTOR_COMBAT_STATE::kNone;
-
-		bool stateChanged = false;
-
-		{
-			std::scoped_lock lock(g_combatMutex);
-
-			bool hasSearching = false;
-
-			for (const auto& [id, state] : g_combatants) {
-				if (state == RE::ACTOR_COMBAT_STATE::kCombat) {
-					newState = RE::ACTOR_COMBAT_STATE::kCombat;
-					break;
-				}
-
-				if (state == RE::ACTOR_COMBAT_STATE::kSearching) {
-					hasSearching = true;
-				}
-			}
-
-			if (newState != RE::ACTOR_COMBAT_STATE::kCombat && hasSearching) {
-				newState = RE::ACTOR_COMBAT_STATE::kSearching;
-			}
-
-			if (newState != g_playerCombatState) {
-				g_playerCombatState = newState;
-				stateChanged = true;
-			}
-		}
-
-		if (stateChanged) {
-			SetCombatState(newState);
-		}
-	}
-
-	static void ResetCombatTracking()
-	{
-		{
-			std::scoped_lock lock(g_combatMutex);
-
-			g_combatants.clear();
-			g_playerCombatState = RE::ACTOR_COMBAT_STATE::kNone;
-		}
-
-		g_lockedEnemyTarget = nullptr;
-		g_lastTargetID = 0;
-		g_lastTargetHealth = -1.0f;
-		g_lastTargetMaxHealth = -1.0f;
-
-		SetCombatState(RE::ACTOR_COMBAT_STATE::kNone);
-	}
-
-	static bool IsKnownHiddenMenu(std::string_view name)
-	{
-		return std::any_of(kHiddenMenus.begin(), kHiddenMenus.end(), [name](const auto& menu) { return name == menu; });
-	}
-
-	static bool IsTransientHideMenu(std::string_view name)
-	{
-		std::string lowered;
-		lowered.reserve(name.size());
-
-		for (char ch : name) {
-			lowered.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
-		}
-
-		return std::any_of(kTransientHideTokens.begin(), kTransientHideTokens.end(),
-			[&lowered](const auto& token) { return lowered.find(token) != std::string::npos; });
-	}
-
-	static bool IsAnyHiddenMenuOpen(RE::UI* ui)
-	{
-		if (!ui) {
-			return false;
-		}
-
-		return std::any_of(kHiddenMenus.begin(), kHiddenMenus.end(), [ui](const auto& menu) { return ui->IsMenuOpen(menu); });
-	}
-
-	static void HideHUD()
-	{
-		PrismaInterface* ui = nullptr;
-		PrismaView view = 0;
-
-		{
-			std::scoped_lock lock(g_viewMutex);
-
-			if (!g_prismaUI || !g_viewReady || !g_view) {
-				return;
-			}
-
-			if (g_viewHidden.exchange(true)) {
-				return;
-			}
-
-			ui = g_prismaUI;
-			view = g_view;
-		}
-
-		ui->Hide(view);
-		SKSE::log::info("PrismaUICode: HUD hidden");
-	}
-
-	static void ShowHUD()
-	{
-		PrismaInterface* ui = nullptr;
-		PrismaView view = 0;
-
-		{
-			std::scoped_lock lock(g_viewMutex);
-
-			if (!g_prismaUI || !g_viewReady || !g_view) {
-				return;
-			}
-
-			if (!g_viewHidden.exchange(false)) {
-				return;
-			}
-
-			ui = g_prismaUI;
-			view = g_view;
-		}
-
-		ui->Show(view);
-		SKSE::log::info("PrismaUICode: HUD shown");
-	}
-
-	static void UpdateHUDVisibility()
-	{
-		auto* player = RE::PlayerCharacter::GetSingleton();
-
-		const bool worldReady = player && player->Is3DLoaded();
-
-		g_playerWorldReady.store(worldReady, std::memory_order_release);
-
-		if (!worldReady) {
-			HideHUD();
-			return;
-		}
-
-		auto* ui = RE::UI::GetSingleton();
-
-		if (!ui) {
-			HideHUD();
-			return;
-		}
-
-		const bool mainMenu = ui->IsMenuOpen(RE::MainMenu::MENU_NAME);
-
-		const bool loadingMenu = ui->IsMenuOpen(RE::LoadingMenu::MENU_NAME);
-
-		const bool paused = ui->GameIsPaused();
-
-		const bool modal = ui->IsModalMenuOpen();
-
-		const bool applicationMenu = ui->IsApplicationMenuOpen();
-
-		const bool hiddenMenu = IsAnyHiddenMenuOpen(ui);
-
-		const auto* camera = RE::PlayerCamera::GetSingleton();
-
-		const bool freeCamera = camera && camera->IsInFreeCameraMode();
-
-		const bool transient = g_transientHideMenuCount.load(std::memory_order_acquire) > 0;
-
-		const bool blocked =
-			mainMenu || loadingMenu || paused || modal || applicationMenu || hiddenMenu || freeCamera || transient;
-
-		if (blocked) {
-			HideHUD();
-		} else {
-			ShowHUD();
-		}
-	}
-
-	static std::string EscapeJSString(std::string_view value)
-	{
-		std::string escaped;
-		escaped.reserve(value.size());
-		for (const unsigned char ch : value) {
-			switch (ch) {
-			case '\\':
-				escaped += "\\\\";
-				break;
-			case '\'':
-				escaped += "\\\'";
-				break;
-			case '\n':
-				escaped += " ";
-				break;
-			case '\r':
-				escaped += " ";
-				break;
-			default:
-				escaped += static_cast<char>(ch);
-				break;
-			}
-		}
-		return escaped;
-	}
-
-	static void Update(float deltaTime)
-	{
-		TryRegisterHudSettingsMenu();
-		g_visibilityTimer += deltaTime;
-		g_resourceUpdateTimer += deltaTime;
-		g_targetUpdateTimer += deltaTime;
-
-		if (g_visibilityTimer >= kVisibilityCheckInterval) {
-			g_visibilityTimer = 0.0f;
-			UpdateHUDVisibility();
-		}
-
-		auto* player = RE::PlayerCharacter::GetSingleton();
-
-		if (!player || !player->skills || !player->skills->data) {
-			return;
-		}
-
-		const auto level = player->GetLevel();
-		const auto currentXP = player->skills->data->xp;
-		const auto requiredXP = player->skills->data->levelThreshold;
-
-		if (level != g_lastLevel || currentXP != g_lastXP || requiredXP != g_lastRequiredXP) {
-			g_lastLevel = level;
-			g_lastXP = currentXP;
-			g_lastRequiredXP = requiredXP;
-
-			const auto script = "window.setLevelProgress(" + std::to_string(level) + "," + std::to_string(currentXP) + "," +
-			                    std::to_string(requiredXP) + ")";
-			Invoke(script);
-		}
-
-		// Resource values are sampled at 10 Hz; there is no reason to invoke JS every frame.
-		if (g_resourceUpdateTimer >= 0.10f) {
-			g_resourceUpdateTimer = 0.0f;
-			
-			{
-				const std::array<float, 6> values{ player->GetActorValue(RE::ActorValue::kHealth),
-					player->GetActorValueMax(RE::ActorValue::kHealth), player->GetActorValue(RE::ActorValue::kMagicka),
-					player->GetActorValueMax(RE::ActorValue::kMagicka), player->GetActorValue(RE::ActorValue::kStamina),
-					player->GetActorValueMax(RE::ActorValue::kStamina) };
-
-				if (values != g_lastResources) {
-					g_lastResources = values;
-					const auto script = "window.setResourceBars(" + std::to_string(values[0]) + "," + std::to_string(values[1]) +
-					                    "," + std::to_string(values[2]) + "," + std::to_string(values[3]) + "," +
-					                    std::to_string(values[4]) + "," + std::to_string(values[5]) + ")";
-					Invoke(script);
-				}
-			}
-
-			// Acquire/switch only when the player has a new valid hostile target.
-			// If the current target reference becomes null (e.g. the crosshair moves away),
-			// keep tracking the previously selected actor until it dies or is no longer hostile.
-			{
-				auto currentTarget = player->currentCombatTarget.get();
-				auto* candidateActor = currentTarget.get();
-
-				if (candidateActor && candidateActor != player && !candidateActor->IsDead() &&
-					candidateActor->IsHostileToActor(player)) {
-					const auto candidateID = candidateActor->GetFormID();
-					if (candidateID != g_lastTargetID) {
-						g_lockedEnemyTarget = currentTarget;
-						g_lastTargetID = candidateID;
-						g_lastTargetHealth = -1.0f;
-						g_lastTargetMaxHealth = -1.0f;
-						SKSE::log::info("PrismaUICode: enemy target switched to {} (0x{:08X})",
-							candidateActor->GetDisplayFullName(), candidateID);
-					}
-				}
-
-				auto* targetActor = g_lockedEnemyTarget.get();
-				if (targetActor && (targetActor->IsDead() || !targetActor->IsHostileToActor(player))) {
-					SKSE::log::info("PrismaUICode: enemy target cleared ({}): {}",
-						targetActor->IsDead() ? "dead" : "no longer hostile", targetActor->GetDisplayFullName());
-					g_lockedEnemyTarget = nullptr;
-					g_lastTargetID = 0;
-					g_lastTargetHealth = -1.0f;
-					g_lastTargetMaxHealth = -1.0f;
-					Invoke("window.setEnemyHidden()");
-					targetActor = nullptr;
-				}
-
-				if (targetActor) {
-					const auto targetID = targetActor->GetFormID();
-					const float hp = targetActor->GetActorValue(RE::ActorValue::kHealth);
-					const float maxHP = targetActor->GetActorValueMax(RE::ActorValue::kHealth);
-					if (targetID != g_lastTargetID || hp != g_lastTargetHealth || maxHP != g_lastTargetMaxHealth) {
-						g_lastTargetID = targetID;
-						g_lastTargetHealth = hp;
-						g_lastTargetMaxHealth = maxHP;
-						const auto name = EscapeJSString(targetActor->GetDisplayFullName());
-						const auto script = "window.setEnemyHealth('" + name + "'," + std::to_string(targetActor->GetLevel()) +
-						                    "," + std::to_string(hp) + "," + std::to_string(maxHP) + ")";
-						Invoke(script);
-					}
-				}
-			}
-			
-		}
-	}
-
-	static void OnDOMReady(PrismaView a_view)
-	{
-		{
-			std::scoped_lock lock(g_viewMutex);
-
-			g_view = a_view;
-			g_viewReady = true;
-		}
-
-		SKSE::log::info("PrismaUICode: DOM ready, view={}", a_view);
-
-		RE::ACTOR_COMBAT_STATE currentState;
-
-		{
-			std::scoped_lock lock(g_combatMutex);
-			currentState = g_playerCombatState;
-		}
-
-		SetCombatState(currentState);
-
-		HudSettings settings;
-		{
-			std::scoped_lock lock(g_hudSettingsMutex);
-			settings = g_hudSettings;
-		}
-		Invoke(BuildSettingsScript(settings));
-
-		g_lastLevel = 0;
-		g_lastXP = -1.0f;
-		g_lastRequiredXP = -1.0f;
-		g_lastResources.fill(-1.0f);
-		g_lockedEnemyTarget = nullptr;
-		g_lastTargetID = 0;
-		g_lastTargetHealth = -1.0f;
-		g_lastTargetMaxHealth = -1.0f;
-		g_resourceUpdateTimer = 0.11f;
-		g_targetUpdateTimer = 0.11f;
-		Update(0.0f);
-	}
-
-	static void InitializePrismaUI()
-	{
-		g_prismaUI = PRISMA_UI_API::RequestPluginAPI<PrismaInterface>();
-
-		if (!g_prismaUI) {
-			SKSE::log::error("PrismaUICode: Prisma UI API unavailable");
-			return;
-		}
-
-		const auto view = g_prismaUI->CreateView("CombatHUD/index.html", OnDOMReady);
-
-		if (!view) {
-			SKSE::log::error("PrismaUICode: Failed to create view");
-			return;
-		}
-
-		{
-			std::scoped_lock lock(g_viewMutex);
-
-			g_view = view;
-			g_viewHidden = true;
-		}
-
-		g_prismaUI->SetOrder(view, 100);
-
-		g_prismaUI->Hide(view);
-
-		SKSE::log::info("PrismaUICode: View created and hidden");
+		//auto warriorStone = Get<RE::EffectSetting>(KEY::MGEF::WarriorStone);
+		//auto mageStone = Get<RE::EffectSetting>(KEY::MGEF::MageStone);
+		//auto thiefStone = Get<RE::EffectSetting>(KEY::MGEF::ThiefStone);
+
+		//if (player->HasMagicEffect(warriorStone)) {
+		//	stats.hp += 1.0f;
+		//} else if (player->HasMagicEffect(mageStone)) {
+		//	stats.mp += 1.0f;
+		//} else if (player->HasMagicEffect(thiefStone)) {
+		//	stats.st += 1.0f;
+		//}
+
+		SetBaseStats(RE::PlayerCharacter::GetSingleton(), debugMessage);
 	}
 }
 
@@ -1146,15 +475,70 @@ namespace CritChance
 		constexpr float kChancePerStack = 5.0f;
 		constexpr float kStackDuration = 5.0f;
 
+		constexpr std::uint32_t kUniqueID = 'CRCH';
+		constexpr std::uint32_t kRecordType = 'STCK';
+		constexpr std::uint32_t kVersion = 1;
+
 		int g_stacks = 0;
 		float g_remainingTime = 0.0f;
+		int g_pendingFix = 0;
+	}
+
+	void OnRevert(SKSE::SerializationInterface*)
+	{
+		g_stacks = 0;
+		g_remainingTime = 0.0f;
+		g_pendingFix = 0;
+	}
+
+	void OnSave(SKSE::SerializationInterface* a_intfc)
+	{
+		if (a_intfc->OpenRecord(kRecordType, kVersion)) {
+			a_intfc->WriteRecordData(g_stacks);
+		}
+	}
+
+	void OnLoad(SKSE::SerializationInterface* a_intfc)
+	{
+		std::uint32_t type, version, length;
+		while (a_intfc->GetNextRecordInfo(type, version, length)) {
+			if (type == kRecordType && version == kVersion) {
+				int stacks = 0;
+				if (a_intfc->ReadRecordData(stacks) && stacks > 0) {
+					g_pendingFix = stacks;
+				}
+			}
+		}
+	}
+
+	void OnPostLoadGame()
+	{
+		if (g_pendingFix > 0) {
+			auto player = RE::PlayerCharacter::GetSingleton();
+			const float bonus = kChancePerStack * static_cast<float>(g_pendingFix);
+			player->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, -bonus);
+		}
+		g_pendingFix = 0;
+		g_stacks = 0;
+		g_remainingTime = 0.0f;
+	}
+
+	void RegisterSerializer()
+	{
+		auto* ser = SKSE::GetSerializationInterface();
+		ser->SetUniqueID(kUniqueID);
+		ser->SetSaveCallback(OnSave);
+		ser->SetLoadCallback(OnLoad);
+		ser->SetRevertCallback(OnRevert);
 	}
 
 	void Reset()
 	{
 		if (g_stacks > 0) {
-			const float bonus = kChancePerStack * static_cast<float>(g_stacks);
-			RE::PlayerCharacter::GetSingleton()->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, -bonus);
+			if (auto* player = RE::PlayerCharacter::GetSingleton()) {
+				const float bonus = kChancePerStack * static_cast<float>(g_stacks);
+				player->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, -bonus);
+			}
 		}
 
 		g_stacks = 0;
@@ -1163,15 +547,17 @@ namespace CritChance
 
 	void OnHit()
 	{
-		auto player = RE::PlayerCharacter::GetSingleton();
+		auto* player = RE::PlayerCharacter::GetSingleton();
 
-		auto* warriorStone = Get<RE::EffectSetting>(K::MGEF::kWarriorStone);
+		auto* warriorStone = Get<RE::EffectSetting>(KEY::MGEF::WarriorStone);
+
 		if (!player->HasMagicEffect(warriorStone)) {
 			return;
 		}
 
 		++g_stacks;
 		g_remainingTime = kStackDuration;
+
 		player->ModActorValue(RE::ACTOR_VALUE_MODIFIER::kPermanent, RE::ActorValue::kCriticalChance, kChancePerStack);
 	}
 
@@ -1182,7 +568,13 @@ namespace CritChance
 		}
 
 		auto* player = RE::PlayerCharacter::GetSingleton();
-		auto* warriorStone = Get<RE::EffectSetting>(K::MGEF::kWarriorStone);
+
+		if (!player) {
+			return;
+		}
+
+		auto* warriorStone = Get<RE::EffectSetting>(KEY::MGEF::WarriorStone);
+
 		if (!player->HasMagicEffect(warriorStone)) {
 			Reset();
 			return;
@@ -1193,8 +585,41 @@ namespace CritChance
 		}
 
 		g_remainingTime -= deltaTime;
+
 		if (g_remainingTime <= 0.0f) {
 			Reset();
+		}
+	}
+}
+
+namespace AVG
+{
+	static float timer = 0.0f;
+
+	std::vector<RE::ActorHandle> npcs;
+
+	void Update(float dt)
+	{
+		if (timer <= 0.0f)
+			return;
+
+		timer -= dt;
+
+		if (timer > 0.0f)
+			return;
+
+		auto pending = std::move(npcs);
+		npcs.clear();
+
+		timer = 0.0f;
+
+		for (const auto& handle : pending) {
+			auto actor = handle.get();
+
+			if (!actor)
+				continue;
+
+			SetBaseStats(actor.get(), "CellFullyLoaded +2");
 		}
 	}
 }
@@ -1276,43 +701,6 @@ namespace Event
 		const std::string_view name = event->menuName;
 
 		{
-			using namespace PrismaUICode;
-
-			if (name == RE::FaderMenu::MENU_NAME) {
-				SetGameFade(event->opening);
-
-				return RE::BSEventNotifyControl::kContinue;
-			}
-
-			if (IsTransientHideMenu(name)) {
-				if (event->opening) {
-					g_transientHideMenuCount.fetch_add(1);
-				} else {
-					auto count = g_transientHideMenuCount.load();
-
-					while (count > 0 && !g_transientHideMenuCount.compare_exchange_weak(count, count - 1)) {}
-				}
-			}
-
-			if (name == RE::MainMenu::MENU_NAME && event->opening) {
-				g_playerWorldReady.store(false);
-				g_transientHideMenuCount.store(0);
-
-				ResetCombatTracking();
-
-				HideHUD();
-
-				return RE::BSEventNotifyControl::kContinue;
-			}
-
-			if (event->opening && (IsKnownHiddenMenu(name) || IsTransientHideMenu(name))) {
-				HideHUD();
-			} else {
-				UpdateHUDVisibility();
-			}
-		}
-
-		{
 			using namespace MagelightCursorSync;
 			if (name == "MagelightFocus") {
 				Sync();
@@ -1323,52 +711,49 @@ namespace Event
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
-	RE::BSEventNotifyControl OnCellFullyLoaded(const RE::TESCellFullyLoadedEvent* e, RE::BSTEventSource<RE::TESCellFullyLoadedEvent>*)
+	RE::BSEventNotifyControl OnCellFullyLoaded(const RE::TESCellFullyLoadedEvent* e,
+		RE::BSTEventSource<RE::TESCellFullyLoadedEvent>*)
 	{
 		if (!e || !e->cell)
 			return RE::BSEventNotifyControl::kContinue;
 
-		SKSE::GetTaskInterface()->AddTask([cell = e->cell]() {
-			if (!cell)
-				return;
-
-			cell->ForEachReference([](RE::TESObjectREFR* ref) -> RE::BSContainer::ForEachResult {
-				if (!ref)
-					return RE::BSContainer::ForEachResult::kContinue;
-
-				auto* actor = ref->As<RE::Actor>();
-				if (actor && !actor->IsPlayerRef()) {
-					RecalculateStats(actor, "CELL FULLY LOADED");
-				}
+		e->cell->ForEachReference([](RE::TESObjectREFR* ref) -> RE::BSContainer::ForEachResult {
+			if (!ref)
 				return RE::BSContainer::ForEachResult::kContinue;
-			});
+
+			auto* actor = ref->As<RE::Actor>();
+
+			if (!actor)
+				return RE::BSContainer::ForEachResult::kContinue;
+
+			AVG::npcs.push_back(actor->GetHandle());
+
+			return RE::BSContainer::ForEachResult::kContinue;
 		});
+
+		AVG::timer = 2.0f;
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
 	RE::BSEventNotifyControl OnFastTravelEnd(const RE::TESFastTravelEndEvent*, RE::BSTEventSource<RE::TESFastTravelEndEvent>*)
 	{
-		RecalculateStats("FAST TRAVEL END");
+		SetBaseStats("FAST TRAVEL END");
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
 	RE::BSEventNotifyControl OnSwitchRaceComplete(const RE::TESSwitchRaceCompleteEvent*, RE::BSTEventSource<RE::TESSwitchRaceCompleteEvent>*)
 	{
-		RecalculateStats("SWITCH RACE COMPLETE");
+		SetBaseStats("SWITCH RACE COMPLETE");
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
 	RE::BSEventNotifyControl OnActorAction(const SKSE::ActionEvent* e, RE::BSTEventSource<SKSE::ActionEvent>*)
 	{
-		if (!e->actor->IsPlayerRef()) {
-			return RE::BSEventNotifyControl::kContinue;
-		}
-
-		if (e->type.any(SKSE::ActionEvent::Type::kBeginDraw)) {
-			RecalculateStats("ACTOR ACTION");
+		if (e->actor->IsPlayerRef() && e->type.any(SKSE::ActionEvent::Type::kBeginDraw)) {
+			SetBaseStats("ACTOR ACTION");
 		}
 
 		return RE::BSEventNotifyControl::kContinue;
@@ -1389,10 +774,6 @@ namespace Event
 		//auto formID = mgef->GetFormID();
 		//SKSE::log::info("MGEF -> Name: {} | EditorID: {} | FormID: 0x{:08X}", name, editorID, formID);
 
-		if (mgef->HasKeywordByEditorID("UpdateValues")) {
-			RecalculateStats();
-		}
-
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
@@ -1412,9 +793,8 @@ namespace Event
 
 		auto a = e->actor.get()->As<RE::Actor>();
 
-		SKSE::GetTaskInterface()->AddTask([actor = a]() { 
-			//auto* armorSpell = Get<RE::SpellItem>(K::SPEL::kArmorHealth);
-			auto* armorMgef = Get<RE::EffectSetting>(K::MGEF::kArmorHealth);
+		SKSE::GetTaskInterface()->AddTask([actor = a]() {
+			auto* armorMgef = Get<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
 			RecalculateArmorHealth(actor, armorMgef);
 		});
 
@@ -1427,100 +807,34 @@ namespace Event
 
 	RE::BSEventNotifyControl OnHit(const RE::TESHitEvent* e, RE::BSTEventSource<RE::TESHitEvent>*)
 	{
-		if (!e || !e->cause || !e->cause->IsPlayerRef()) {
+		if (!e || !e->cause) {
 			return RE::BSEventNotifyControl::kContinue;
 		}
 
-		CritChance::OnHit();
+		if (!e->target || !e->target->As<RE::Actor>()) {
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		if (e->flags.any(RE::TESHitEvent::Flag::kBashAttack)) {
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		if (e->cause->IsPlayerRef()) {
+			const auto* source = RE::TESForm::LookupByID(e->source);
+			const auto* weapon = source ? source->As<RE::TESObjectWEAP>() : nullptr;
+
+			if (weapon && weapon->IsMelee()) {
+				CritChance::OnHit();
+			}
+		}
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
 
-	RE::BSEventNotifyControl OnCombat(const RE::TESCombatEvent* a_event, RE::BSTEventSource<RE::TESCombatEvent>*)
+	RE::BSEventNotifyControl OnCombat(const RE::TESCombatEvent* e, RE::BSTEventSource<RE::TESCombatEvent>*)
 	{
-		if (!a_event) {
+		if (!e || !e->actor) {
 			return RE::BSEventNotifyControl::kContinue;
-		}
-
-		{
-			using namespace PrismaUICode;
-
-			auto player = RE::PlayerCharacter::GetSingleton();
-
-			auto* actorRef = a_event->actor.get();
-			auto* actor = actorRef ? actorRef->As<RE::Actor>() : nullptr;
-
-			if (!actor || actor == player) {
-				return RE::BSEventNotifyControl::kContinue;
-			}
-
-			auto* eventTarget = a_event->targetActor.get();
-
-			auto currentTarget = actor->currentCombatTarget.get();
-			auto* currentTargetActor = currentTarget.get();
-
-			const bool searchingFlag = actor->boolBits.all(RE::Actor::BOOL_BITS::kSearchingInCombat);
-
-			auto* combatGroup = actor->GetCombatGroup();
-
-			RE::NiPointer<RE::Actor> groupSearchTarget;
-
-			if (combatGroup) {
-				groupSearchTarget = combatGroup->targetToSearchFor.get();
-			}
-
-			auto* groupSearchTargetActor = groupSearchTarget.get();
-
-			const auto eventState = a_event->newState.get();
-
-			const auto actorID = actor->GetFormID();
-
-			{
-				std::scoped_lock lock(g_combatMutex);
-
-				auto it = g_combatants.find(actorID);
-
-				const bool wasTracked = it != g_combatants.end();
-
-				const bool nativeSearchingForPlayer =
-					searchingFlag && (groupSearchTargetActor == player || (!groupSearchTargetActor && wasTracked));
-
-				switch (eventState) {
-				case RE::ACTOR_COMBAT_STATE::kNone:
-
-					if (!eventTarget || eventTarget == player || currentTargetActor != player) {
-						g_combatants.erase(actorID);
-					}
-
-					break;
-
-				case RE::ACTOR_COMBAT_STATE::kCombat:
-
-					if (eventTarget == player || (!eventTarget && currentTargetActor == player)) {
-						g_combatants[actorID] = RE::ACTOR_COMBAT_STATE::kCombat;
-					} else if (currentTargetActor != player) {
-						g_combatants.erase(actorID);
-					}
-
-					break;
-
-				case RE::ACTOR_COMBAT_STATE::kSearching:
-
-					if (eventTarget == player || (!eventTarget && currentTargetActor == player) || nativeSearchingForPlayer) {
-						g_combatants[actorID] = RE::ACTOR_COMBAT_STATE::kSearching;
-					} else {
-						g_combatants.erase(actorID);
-					}
-
-					break;
-
-				default:
-					break;
-				}
-			}
-
-			RefreshCombatState();
-
 		}
 
 		return RE::BSEventNotifyControl::kContinue;
@@ -1532,25 +846,13 @@ namespace Event
 			return RE::BSEventNotifyControl::kContinue;
 		}
 
-		auto* player = RE::PlayerCharacter::GetSingleton();
-
 		auto* dyingActor = e->actorDying.get()->As<RE::Actor>();
 
-		{
-			using namespace PrismaUICode;
+		const auto* player = RE::PlayerCharacter::GetSingleton();
 
-			{
-				std::scoped_lock lock(g_combatMutex);
-				g_combatants.erase(dyingActor->GetFormID());
-			}
+		if (player->skills && player->skills->data && e->actorKiller && e->actorKiller.get()->IsPlayerRef() && dyingActor) {
 
-			RefreshCombatState();
-		}
-
-		if (player && player->skills && player->skills->data && e->actorKiller && e->actorKiller.get()->IsPlayerRef() &&
-			dyingActor) {
 			const RE::Actor* killerActor = e->actorKiller.get()->As<RE::Actor>();
-
 			if (dyingActor != killerActor) {
 				const float playerlvl = player->GetLevel();
 				const float actorlvl = dyingActor->GetLevel();
@@ -1588,8 +890,8 @@ namespace Runtime
 {
 	void Update(float deltaTime)
 	{
-		PrismaUICode::Update(deltaTime);
 		CritChance::Update(deltaTime);
+		AVG::Update(deltaTime);
 	}
 }
 
@@ -1621,10 +923,11 @@ namespace VirtualHook
 	{
 		static void thunk(RE::PlayerCharacter* a, float dt)
 		{
-			func(a, dt);
+			
 			if (a->GetActorValue(RE::ActorValue::kSpeedMult) < 80.0f) {
 				a->playerFlags.isSprinting = false;
 			}
+			func(a, dt);
 			Runtime::Update(dt);
 		}
 
@@ -1645,6 +948,29 @@ namespace VirtualHook
 
 	public:
 		static void Install() { func = REL::Relocation<uintptr_t>(RE::Character::VTABLE[0]).write_vfunc(0xAD, thunk); }
+	};
+
+	class CharacterAnim
+	{
+		static RE::BSEventNotifyControl thunk(RE::BSTEventSink<RE::BSAnimationGraphEvent>* a_this,
+			const RE::BSAnimationGraphEvent* a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent>* a_src)
+		{
+			if (a_event && a_event->holder && (a_event->tag == "weaponDraw" || a_event->tag == "BeginWeaponDraw")) {
+				if (auto* actor = const_cast<RE::TESObjectREFR*>(a_event->holder)->As<RE::Actor>()) {
+					SetBaseStats(actor, "ANIMATION GRAPH");
+				}
+			}
+			return func(a_this, a_event, a_src);
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+
+	public:
+		static void Install()
+		{
+			REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_Character[2] };
+			func = vtbl.write_vfunc(0x1, thunk);
+		}
 	};
 
 	template <class TActor>
@@ -1723,6 +1049,7 @@ namespace VirtualHook
 
 		PlayerUpdate::Install();
 		ActorUpdate::Install();
+		CharacterAnim::Install();
 
 		HandleHealthDamage<RE::Character>::Install();
 		HandleHealthDamage<RE::PlayerCharacter>::Install();
@@ -1730,16 +1057,16 @@ namespace VirtualHook
 		ActivateText::Install();
 		CheckValidTarget::Install();
 
-		//ModActorValue<RE::Character>::Install();
-		//ModActorValue<RE::PlayerCharacter>::Install();
+		ModActorValue<RE::Character>::Install();
+		ModActorValue<RE::PlayerCharacter>::Install();
 
-		//ModifyActorValueEffect<RE::ValueModifierEffect>::Install();
-		//ModifyActorValueEffect<RE::DualValueModifierEffect>::Install();
-		//ModifyActorValueEffect<RE::PeakValueModifierEffect>::Install();
-		//ModifyActorValueEffect<RE::AbsorbEffect>::Install();
-		//ModifyActorValueEffect<RE::AccumulatingValueModifierEffect>::Install();
-		//ModifyActorValueEffect<RE::TargetValueModifierEffect>::Install();
-		//ModifyActorValueEffect<RE::ValueAndConditionsEffect>::Install();
+		ModifyActorValueEffect<RE::ValueModifierEffect>::Install();
+		ModifyActorValueEffect<RE::DualValueModifierEffect>::Install();
+		ModifyActorValueEffect<RE::PeakValueModifierEffect>::Install();
+		ModifyActorValueEffect<RE::AbsorbEffect>::Install();
+		ModifyActorValueEffect<RE::AccumulatingValueModifierEffect>::Install();
+		ModifyActorValueEffect<RE::TargetValueModifierEffect>::Install();
+		ModifyActorValueEffect<RE::ValueAndConditionsEffect>::Install();
 	}
 }
 
@@ -1751,7 +1078,7 @@ namespace Hook
 		{
 			const auto player = RE::PlayerCharacter::GetSingleton();
 			player->skills->AdvanceLevel(false);
-			RecalculateStats("LEVEL UP");
+			SetBaseStats("LEVEL UP");
 		}
 
 	public:
@@ -1863,17 +1190,17 @@ namespace Hook
 		{	
 			const float fixVal = 0.01f;
 
-			float hp = a->GetActorValue(RE::ActorValue::kHealth);
-			float mp = a->GetActorValue(RE::ActorValue::kMagicka);
-			float st = a->GetActorValue(RE::ActorValue::kStamina);
+			float hp = a->GetActorValueMax(RE::ActorValue::kHealth);
+			float mp = a->GetActorValueMax(RE::ActorValue::kMagicka);
+			float st = a->GetActorValueMax(RE::ActorValue::kStamina);
 
-			float hpRate = a->GetActorValue(RE::ActorValue::kHealRate);
-			float mpRate = a->GetActorValue(RE::ActorValue::kMagickaRate);
-			float stRate = a->GetActorValue(RE::ActorValue::kStaminaRate);
+			float hpRate = std::max(0.0f, a->GetActorValue(RE::ActorValue::kHealRate) * fixVal);
+			float mpRate = std::max(0.0f, a->GetActorValue(RE::ActorValue::kMagickaRate) * fixVal);
+			float stRate = std::max(0.0f, a->GetActorValue(RE::ActorValue::kStaminaRate) * fixVal);
 
-			float hpRateMult = a->GetActorValue(RE::ActorValue::kHealRateMult) * fixVal;
-			float mpRateMult = a->GetActorValue(RE::ActorValue::kMagickaRateMult) * fixVal;
-			float stRateMult = a->GetActorValue(RE::ActorValue::kStaminaRateMult) * fixVal;
+			float hpRateMult = std::max(0.0f, a->GetActorValue(RE::ActorValue::kHealRateMult) * fixVal);
+			float mpRateMult = std::max(0.0f, a->GetActorValue(RE::ActorValue::kMagickaRateMult) * fixVal);
+			float stRateMult = std::max(0.0f, a->GetActorValue(RE::ActorValue::kStaminaRateMult) * fixVal);
 
 			float hpRegen = hp * hpRate * hpRateMult;
 			float mpRegen = mp * mpRate * mpRateMult;
@@ -1893,16 +1220,8 @@ namespace Hook
 				return;
 			}
 
-			//if (a->actorState1.sprinting) {
-			//	float stCost = (5 + a->equippedWeight * 0.2f);
-			//	a->DamageActorValue(RE::ActorValue::kStamina, stCost * dt);
-			//} else if (a->actorState1.running) {
-			//	float stCost = (1 + a->equippedWeight * 0.1f);
-			//	a->DamageActorValue(RE::ActorValue::kStamina, stCost * dt);
-			//} else
-
 			if (a->actorState1.swimming) {
-				float stCost = (1 + a->GetActorValueMax(RE::ActorValue::kStamina) * 0.01f);
+				float stCost = (1 + a->GetActorValueMax(RE::ActorValue::kStamina) * 0.0125f);
 				a->DamageActorValue(RE::ActorValue::kStamina, stCost * dt);
 			}
 			
@@ -1910,7 +1229,7 @@ namespace Hook
 				a->actorState1.meleeAttackState == RE::ATTACK_STATE_ENUM::kBowAttached) {
 				float stCost = 20;
 
-				auto overdrawPerk = RE::TESForm::LookupByID<RE::BGSPerk>(0x000BABED);
+				auto overdrawPerk = RE::TESForm::LookupByID<RE::BGSPerk>(0xBABED);
 				if (overdrawPerk && a->HasPerk(overdrawPerk)) {
 					stCost = 10;
 				}
@@ -2205,6 +1524,30 @@ namespace Hook
 		}
 	}
 
+	struct RecalculateLeveledActorPostHook
+	{
+		static DWORD thunk(RE::TESObjectREFR* a_this, void* a2, void* a3)
+		{
+			const auto result = func(a_this, a2, a3);
+
+			if (auto* actor = skyrim_cast<RE::Actor*>(a_this); actor && actor->race && !actor->IsPlayerRef()) {
+
+				SetBaseStats(actor, "After RecalculateLeveledActor");
+			}
+
+			return result;
+		}
+
+		static void Install()
+		{
+			REL::Relocation<std::uintptr_t> target{ RELOCATION_ID(36333, 37323), 0x51 };
+
+			func = SKSE::GetTrampoline().write_call<5>(target.address(), thunk);
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+	};
+
 	static void Initialize()
 	{
 		LevelUpMenu::Install();
@@ -2214,12 +1557,13 @@ namespace Hook
 		RestoreAV::Install();
 		SendHitEventSE::Install();
 		GetBlockCost::Install();
-		GetDamage::Install();
+		//GetDamage::Install();
 		GetThisAttackChance::Install();
 		Jump::Install();
 		CalcAttackStaminaDrain::Install();
 		PowerAttackStaminaHook::Install();
 		ArmorRescaled::Install();
+		RecalculateLeveledActorPostHook::Install();
 	}
 }
 
@@ -3296,20 +2640,20 @@ namespace VirtualAmmo
 					continue;
 				}
 
-				const auto ammoDamage = ammo->data.damage;
-				const auto transferred = static_cast<std::uint32_t>(std::clamp(std::lround(ammoDamage), 0L, 65535L));
-				const auto newDamage = std::min<std::uint32_t>(static_cast<std::uint32_t>(weapon->attackDamage) + transferred,
-					std::numeric_limits<std::uint16_t>::max());
-				weapon->attackDamage = static_cast<std::uint16_t>(newDamage);
-				SKSE::log::debug("VirtualAmmo: weapon {:08X} uses AMMO {:08X}; +{} damage, weapon base now {}.",
-					weapon->GetFormID(), ammo->GetFormID(), transferred, weapon->attackDamage);
+				//const auto ammoDamage = ammo->data.damage;
+				//const auto transferred = static_cast<std::uint32_t>(std::clamp(std::lround(ammoDamage), 0L, 65535L));
+				//const auto newDamage = std::min<std::uint32_t>(static_cast<std::uint32_t>(weapon->attackDamage) + transferred,
+				//	std::numeric_limits<std::uint16_t>::max());
+				//weapon->attackDamage = static_cast<std::uint16_t>(newDamage);
+				//SKSE::log::debug("VirtualAmmo: weapon {:08X} uses AMMO {:08X}; +{} damage, weapon base now {}.",
+				//	weapon->GetFormID(), ammo->GetFormID(), transferred, weapon->attackDamage);
 				usedAmmo.insert(ammo);
 				++changedWeapons;
 			}
 
 			// Zero only the standard material AMMO records actually selected by a
 			// supported bow/crossbow. Unique non-material and special ammo stays intact.
-			for (auto* ammo : usedAmmo) {
+			for (auto* ammo : dataHandler->GetFormArray<RE::TESAmmo>()) {
 				SKSE::log::debug("VirtualAmmo: moved {} damage from AMMO {:08X} into supported weapons.", ammo->data.damage,
 					ammo->GetFormID());
 				ammo->data.damage = 0.0f;
@@ -4183,6 +3527,560 @@ namespace NewGame
 	}
 }
 
+namespace NoLockPicking
+{
+	namespace
+	{
+		// Address Library IDs and function-relative offsets copied from the
+		// supplied No Lock Picking source. These call sites are for Skyrim SE 1.5.97.
+		constexpr std::uint64_t kDoorOpenFunctionID = 17521;
+		constexpr std::uintptr_t kDoorOpenHookOffset = 0x313;
+		constexpr std::uintptr_t kDoorOpenReturnOffset = 0x65B;
+
+		constexpr std::uint64_t kContainerOpenFunctionID = 17485;
+		constexpr std::uintptr_t kContainerOpenHookOffset = 0x1AC;
+
+		constexpr std::uint64_t kActualUnlockFunctionID = 51088;
+		constexpr std::uint64_t kCurrentTargetGlobalID = 519716;
+		constexpr std::uint64_t kCurrentRankGlobalID = 510072;
+		constexpr std::uint64_t kCurrentThingGlobalID = 519717;
+		constexpr std::uint64_t kPlaySoundFunctionID = 52054;
+		constexpr std::uint64_t kPickBreakSoundGlobalID = 269252;
+
+		// Skyrim.esm forms.
+		constexpr RE::FormID kSkeletonKeyFormID = 0x0003A070;
+		constexpr RE::FormID kNoviceLocksPerkID = 0x000F392A;
+
+		constexpr std::array<std::int32_t, 5> kBasePickCosts{
+			20,  // Very Easy / Novice
+			40,  // Easy / Apprentice
+			60,  // Average / Adept
+			80,  // Hard / Expert
+			100  // Very Hard / Master
+		};
+
+		constexpr std::size_t kFakeMenuSize = 0x200;
+		constexpr std::size_t kFakeMenuFlagA = 0x10D;
+		constexpr std::size_t kFakeMenuFlagB = 0x10B;
+
+		// NoLockPicking allocates and zeroes a 0x200-byte fake LockpickingMenu.
+		// Keep it alive for the lifetime of the plugin and align it like a native object.
+		alignas(16) std::array<std::byte, kFakeMenuSize> g_fakeMenu{};
+
+		RE::TESBoundObject* g_lockpick = nullptr;
+		RE::TESBoundObject* g_skeletonKey = nullptr;
+		RE::BGSPerk* g_noviceLocksPerk = nullptr;
+
+		bool g_installed = false;
+
+		// These guards mirror the original plugin's _tryUnlockCounter and
+		// IsDoingOurUnlocking re-entry protection. Activation runs on the game thread.
+		thread_local std::uint32_t g_hookDepth = 0;
+		thread_local std::uint32_t g_isDoingOurUnlocking = 0;
+
+		using ActualUnlockFn = void (*)(void*);
+		using PlaySoundFn = void (*)(void*);
+
+		struct EngineAddresses
+		{
+			REL::Relocation<ActualUnlockFn> actualUnlock{ REL::ID(kActualUnlockFunctionID) };
+			REL::Relocation<PlaySoundFn> playSound{ REL::ID(kPlaySoundFunctionID) };
+
+			// These are globals, so dereferencing the relocation reads/writes the
+			// pointer/value stored at the Address Library address.
+			// LockpickingMenu.cpp in CommonLibSSE declares this global as TESObjectREFRPtr*.
+			REL::Relocation<RE::TESObjectREFRPtr*> currentLockpickTarget{ REL::ID(kCurrentTargetGlobalID) };
+			REL::Relocation<std::int32_t*> currentLockpickRank{ REL::ID(kCurrentRankGlobalID) };
+			REL::Relocation<std::uintptr_t*> currentLockpickThing{ REL::ID(kCurrentThingGlobalID) };
+		};
+
+		EngineAddresses& Engine()
+		{
+			static EngineAddresses addresses;
+			return addresses;
+		}
+
+		enum class HookDecision : std::uint8_t
+		{
+			kRunVanilla = 0,
+			kBlockVanilla = 1
+		};
+
+		void PlayGameSound(std::uint64_t a_soundGlobalID)
+		{
+			auto& engine = Engine();
+			const auto soundGlobalAddress = REL::ID(a_soundGlobalID).address();
+
+			// The original .NET implementation passes the address of the sound
+			// global itself to the game's PlaySound function, not its dereferenced value.
+			engine.playSound(reinterpret_cast<void*>(soundGlobalAddress));
+		}
+
+		void Report(const char* a_message) { RE::DebugNotification(a_message); }
+
+		std::int32_t GetItemCount(RE::PlayerCharacter* a_player, RE::TESBoundObject* a_item)
+		{
+			if (!a_player || !a_item) {
+				return 0;
+			}
+
+			// CommonLibSSE exposes PlayerCharacter::GetItemCount, which wraps
+			// the same native function (Address Library ID 19275) used by the C# source.
+			return std::max(0, a_player->GetItemCount(a_item));
+		}
+
+		std::int32_t GetLockpickingSkill(RE::Actor* a_actor)
+		{
+			if (!a_actor) {
+				return 0;
+			}
+
+			const auto value = a_actor->GetActorValue(RE::ActorValue::kLockpicking);
+			return std::clamp(static_cast<std::int32_t>(value), 0, 100);
+		}
+
+		bool HasNoviceLocksPerk(RE::Actor* a_actor)
+		{
+			return a_actor && g_noviceLocksPerk && a_actor->HasPerk(g_noviceLocksPerk);
+		}
+
+		bool HasSkeletonKey(RE::PlayerCharacter* a_player) { return g_skeletonKey && GetItemCount(a_player, g_skeletonKey) > 0; }
+
+		std::int32_t CalculatePickCost(std::int32_t a_lockRank, std::int32_t a_skill, bool a_hasNovicePerk)
+		{
+			if (a_lockRank < 0 || a_lockRank >= static_cast<std::int32_t>(kBasePickCosts.size())) {
+				return -1;
+			}
+
+			const std::int32_t multiplier = a_hasNovicePerk ? 1 : 2;
+			return std::max(0, kBasePickCosts[static_cast<std::size_t>(a_lockRank)] * multiplier - a_skill);
+		}
+
+		struct UnlockingGuard
+		{
+			UnlockingGuard() { ++g_isDoingOurUnlocking; }
+			~UnlockingGuard() { --g_isDoingOurUnlocking; }
+		};
+
+		struct LockpickingStateGuard
+		{
+			LockpickingStateGuard(EngineAddresses& a_engine, RE::TESObjectREFR* a_target, std::int32_t a_lockRank) :
+				engine(a_engine)
+			{
+				// The engine global is TESObjectREFRPtr, not a raw pointer.
+				// reset() updates the NiPointer reference count correctly.
+				(*engine.currentLockpickTarget).reset(a_target);
+				*engine.currentLockpickRank = a_lockRank;
+				*engine.currentLockpickThing = 0;
+			}
+
+			~LockpickingStateGuard() { (*engine.currentLockpickTarget).reset(); }
+
+			EngineAddresses& engine;
+		};
+
+		bool UnlockThroughGame(RE::TESObjectREFR* a_target, std::int32_t a_lockRank)
+		{
+			if (!a_target) {
+				return false;
+			}
+
+			auto& engine = Engine();
+
+			// These are the same two menu-state bytes set by No Lock Picking.
+			g_fakeMenu[kFakeMenuFlagA] = std::byte{ 0 };
+			g_fakeMenu[kFakeMenuFlagB] = std::byte{ 1 };
+
+			{
+				UnlockingGuard reentryGuard;
+				LockpickingStateGuard stateGuard(engine, a_target, a_lockRank);
+				engine.actualUnlock(g_fakeMenu.data());
+			}
+
+			return !a_target->IsLocked();
+		}
+
+		HookDecision TryToUnlockObject(RE::Actor* a_actor, RE::TESObjectREFR* a_object)
+		{
+			auto* player = RE::PlayerCharacter::GetSingleton();
+
+			// This hook sits in the game's locked-object activation path. Leave
+			// non-player activation and objects without a live lock to vanilla.
+			if (!player || a_actor != player || !a_object) {
+				return HookDecision::kRunVanilla;
+			}
+
+			auto* lockData = a_object->GetLock();
+			if (!lockData || !lockData->IsLocked()) {
+				return HookDecision::kRunVanilla;
+			}
+
+			// NetScriptFramework additionally exposes IsBroken (broken by bashing).
+			// CommonLibSSE's public REFR_LOCK API has no documented equivalent; do not
+			// infer this from numTries/unk18 without a verified mapping.
+
+			const auto lockLevel = lockData->GetLockLevel(a_object);
+
+			// The original plugin calls these Impossible locks and refuses them
+			// unless its AllowPickKeyDoors setting is enabled. We keep that setting off.
+			if (lockLevel == RE::LOCK_LEVEL::kRequiresKey) {
+				Report("This lock requires a key.");
+				SKSE::log::info("SOTNLockSystem: blocked key-required lock {:08X}", a_object->GetFormID());
+				return HookDecision::kBlockVanilla;
+			}
+
+			const auto lockRank = static_cast<std::int32_t>(lockLevel);
+			if (lockRank < 0 || lockRank >= static_cast<std::int32_t>(kBasePickCosts.size())) {
+				Report("This lock cannot be picked.");
+				SKSE::log::warn("SOTNLockSystem: unsupported lock rank {} on {:08X}", lockRank, a_object->GetFormID());
+				return HookDecision::kBlockVanilla;
+			}
+
+			const bool hasSkeletonKey = HasSkeletonKey(player);
+			std::int32_t requiredPicks = 0;
+
+			if (!hasSkeletonKey) {
+				const auto skill = GetLockpickingSkill(a_actor);
+				const bool hasNovicePerk = HasNoviceLocksPerk(a_actor);
+				const auto pickCost = CalculatePickCost(lockRank, skill, hasNovicePerk);
+
+				if (pickCost < 0) {
+					Report("This lock cannot be picked.");
+					return HookDecision::kBlockVanilla;
+				}
+
+				// A zero-cost ordinary pick still requires one lockpick in inventory,
+				// but does not consume it. The Skeleton Key bypasses this check entirely.
+				requiredPicks = pickCost > 0 ? pickCost : 1;
+
+				const auto availablePicks = GetItemCount(player, g_lockpick);
+				SKSE::log::info("SOTNLockSystem: ref={:08X}, rank={}, skill={}, novicePerk={}, cost={}, available={}",
+					a_object->GetFormID(), lockRank, skill, hasNovicePerk, pickCost, availablePicks);
+
+				if (availablePicks < requiredPicks) {
+					Report("You do not have enough lockpicks.");
+					SKSE::log::info("SOTNLockSystem: refused ref={:08X}; required {}, available {}", a_object->GetFormID(),
+						requiredPicks, availablePicks);
+					return HookDecision::kBlockVanilla;
+				}
+
+				if (pickCost > 0) {
+					player->RemoveItem(g_lockpick, pickCost, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+
+					PlayGameSound(kPickBreakSoundGlobalID);
+				}
+			} else {
+				SKSE::log::info("SOTNLockSystem: Skeleton Key used on {:08X}", a_object->GetFormID());
+			}
+
+			// Do not call Activate again: the original No Lock Picking returns
+			// Return0 after ActualUnlock, so the door/container remains closed.
+			const bool unlocked = UnlockThroughGame(a_object, lockRank);
+			if (unlocked) {
+				SKSE::log::info("SOTNLockSystem: unlocked ref={:08X}", a_object->GetFormID());
+			} else {
+				SKSE::log::error("SOTNLockSystem: ActualUnlock returned but ref {:08X} is still locked", a_object->GetFormID());
+			}
+
+			return HookDecision::kBlockVanilla;
+		}
+
+		extern "C" std::uint8_t __fastcall ActivationHookHandler(RE::Actor* a_actor, RE::TESObjectREFR* a_object)
+		{
+			++g_hookDepth;
+			struct DepthGuard
+			{
+				~DepthGuard() { --g_hookDepth; }
+			} guard;
+
+			// Match the source plugin's recursion protection. A nested call during
+			// ActualUnlock must not fall through into the vanilla lockpicking path.
+			if (g_hookDepth != 1 || g_isDoingOurUnlocking > 0) {
+				return static_cast<std::uint8_t>(HookDecision::kBlockVanilla);
+			}
+
+			return static_cast<std::uint8_t>(TryToUnlockObject(a_actor, a_object));
+		}
+
+		class StubBuilder
+		{
+		public:
+			std::vector<std::uint8_t> Build(std::uintptr_t a_originalCall, std::uintptr_t a_handledContinue,
+				std::uintptr_t a_handler) const
+			{
+				std::vector<std::uint8_t> code;
+				code.reserve(256);
+
+				// Save flags and volatile registers. RBX is also saved because it
+				// carries the TESObjectREFR* at both original call sites.
+				Emit(code, { 0x9C });                    // pushfq
+				Emit(code, { 0x50, 0x51, 0x52 });        // push rax, rcx, rdx
+				Emit(code, { 0x41, 0x50, 0x41, 0x51 });  // push r8, r9
+				Emit(code, { 0x41, 0x52, 0x41, 0x53 });  // push r10, r11
+				Emit(code, { 0x53 });                    // push rbx
+				Emit(code, { 0x48, 0x89, 0xE3 });        // mov rbx, rsp
+
+				// Reserve XMM save space, align RSP, and reserve Win64 shadow space.
+				Emit(code, { 0x48, 0x83, 0xEC, 0x60 });        // sub rsp, 60h
+				Emit(code, { 0x48, 0x83, 0xE4, 0xF0 });        // and rsp, -16
+				Emit(code, { 0x0F, 0x29, 0x04, 0x24 });        // movaps [rsp], xmm0
+				Emit(code, { 0x0F, 0x29, 0x4C, 0x24, 0x10 });  // movaps [rsp+10h], xmm1
+				Emit(code, { 0x0F, 0x29, 0x54, 0x24, 0x20 });  // movaps [rsp+20h], xmm2
+				Emit(code, { 0x0F, 0x29, 0x5C, 0x24, 0x30 });  // movaps [rsp+30h], xmm3
+				Emit(code, { 0x0F, 0x29, 0x64, 0x24, 0x40 });  // movaps [rsp+40h], xmm4
+				Emit(code, { 0x0F, 0x29, 0x6C, 0x24, 0x50 });  // movaps [rsp+50h], xmm5
+				Emit(code, { 0x48, 0x83, 0xEC, 0x20 });        // sub rsp, 20h
+
+				// Handler(actor=RDI, target=saved RBX). The handler returns 0 to
+				// execute the original call and 1 to skip the vanilla lock path.
+				Emit(code, { 0x48, 0x89, 0xF9 });        // mov rcx, rdi
+				Emit(code, { 0x48, 0x8B, 0x13 });        // mov rdx, [rbx]
+				EmitMovRax(code, a_handler);             // mov rax, handler
+				Emit(code, { 0xFF, 0xD0 });              // call rax
+				Emit(code, { 0x48, 0x83, 0xC4, 0x20 });  // add rsp, 20h
+				Emit(code, { 0x84, 0xC0 });              // test al, al
+
+				// jne handled branch; displacement is patched below.
+				Emit(code, { 0x0F, 0x85 });
+				const auto branchDisplacementOffset = code.size();
+				EmitU32(code, 0);
+
+				// Vanilla path: this stub is itself entered by the original CALL.
+				// Keep that CALL's return address on the stack and tail-jump to
+				// the original callee. The callee therefore returns to hook+5,
+				// exactly as it did before we patched the call site.
+				EmitRestoreContext(code);
+				EmitAbsoluteJump(code, a_originalCall);
+
+				// Handled path: the original CALL's return address is still at
+				// [RSP]. Replace it with the original plugin's skip destination,
+				// restore EAX=0, then RET. This restores the pre-CALL RSP and
+				// matches ctx.Skip() without inventing a new call stack.
+				const auto handledLabelOffset = code.size();
+				PatchRel32(code, branchDisplacementOffset, handledLabelOffset);
+				EmitRestoreContext(code);
+				EmitMovRax(code, a_handledContinue);
+				Emit(code, { 0x48, 0x89, 0x04, 0x24 });        // mov [rsp], rax
+				Emit(code, { 0xB8, 0x00, 0x00, 0x00, 0x00 });  // mov eax, 0 (doesn't alter flags)
+				Emit(code, { 0xC3 });                          // ret
+
+				return code;
+			}
+
+		private:
+			static void Emit(std::vector<std::uint8_t>& a_code, std::initializer_list<std::uint8_t> a_bytes)
+			{
+				a_code.insert(a_code.end(), a_bytes.begin(), a_bytes.end());
+			}
+
+			static void EmitU32(std::vector<std::uint8_t>& a_code, std::uint32_t a_value)
+			{
+				const auto* bytes = reinterpret_cast<const std::uint8_t*>(&a_value);
+				a_code.insert(a_code.end(), bytes, bytes + sizeof(a_value));
+			}
+
+			static void EmitU64(std::vector<std::uint8_t>& a_code, std::uint64_t a_value)
+			{
+				const auto* bytes = reinterpret_cast<const std::uint8_t*>(&a_value);
+				a_code.insert(a_code.end(), bytes, bytes + sizeof(a_value));
+			}
+
+			static void EmitMovRax(std::vector<std::uint8_t>& a_code, std::uintptr_t a_address)
+			{
+				Emit(a_code, { 0x48, 0xB8 });  // mov rax, imm64
+				EmitU64(a_code, static_cast<std::uint64_t>(a_address));
+			}
+
+			static void EmitAbsoluteJump(std::vector<std::uint8_t>& a_code, std::uintptr_t a_address)
+			{
+				// jmp qword ptr [rip+0], followed by the 64-bit destination.
+				Emit(a_code, { 0xFF, 0x25, 0x00, 0x00, 0x00, 0x00 });
+				EmitU64(a_code, static_cast<std::uint64_t>(a_address));
+			}
+
+			static void EmitRestoreContext(std::vector<std::uint8_t>& a_code)
+			{
+				Emit(a_code, { 0x0F, 0x28, 0x04, 0x24 });        // movaps xmm0, [rsp]
+				Emit(a_code, { 0x0F, 0x28, 0x4C, 0x24, 0x10 });  // movaps xmm1, [rsp+10h]
+				Emit(a_code, { 0x0F, 0x28, 0x54, 0x24, 0x20 });  // movaps xmm2, [rsp+20h]
+				Emit(a_code, { 0x0F, 0x28, 0x5C, 0x24, 0x30 });  // movaps xmm3, [rsp+30h]
+				Emit(a_code, { 0x0F, 0x28, 0x64, 0x24, 0x40 });  // movaps xmm4, [rsp+40h]
+				Emit(a_code, { 0x0F, 0x28, 0x6C, 0x24, 0x50 });  // movaps xmm5, [rsp+50h]
+				Emit(a_code, { 0x48, 0x89, 0xDC });              // mov rsp, rbx
+				Emit(a_code, { 0x5B });                          // pop rbx
+				Emit(a_code, { 0x41, 0x5B, 0x41, 0x5A });        // pop r11, r10
+				Emit(a_code, { 0x41, 0x59, 0x41, 0x58 });        // pop r9, r8
+				Emit(a_code, { 0x5A, 0x59, 0x58 });              // pop rdx, rcx, rax
+				Emit(a_code, { 0x9D });                          // popfq
+			}
+
+			static void PatchRel32(std::vector<std::uint8_t>& a_code, std::size_t a_displacementOffset,
+				std::size_t a_targetOffset)
+			{
+				const auto nextInstruction = a_displacementOffset + sizeof(std::int32_t);
+				const auto displacement = static_cast<std::int32_t>(a_targetOffset - nextInstruction);
+				std::memcpy(a_code.data() + a_displacementOffset, &displacement, sizeof(displacement));
+			}
+		};
+
+		std::uintptr_t GetRelCallTarget(std::uintptr_t a_callSite)
+		{
+			std::int32_t displacement = 0;
+			std::memcpy(&displacement, reinterpret_cast<const void*>(a_callSite + 1), sizeof(displacement));
+			return a_callSite + 5 + static_cast<std::intptr_t>(displacement);
+		}
+
+		bool VerifyHookSites(std::uintptr_t a_doorHook, std::uintptr_t a_doorReturn, std::uintptr_t a_containerHook)
+		{
+			const auto* door = reinterpret_cast<const std::uint8_t*>(a_doorHook);
+			const auto* container = reinterpret_cast<const std::uint8_t*>(a_containerHook);
+
+			// Matches the exact patterns used by No Lock Picking:
+			// door:      E8 ?? ?? ?? ?? E9
+			// container: E8 ?? ?? ?? ?? 32 C0
+			if (door[0] != 0xE8 || door[5] != 0xE9) {
+				SKSE::log::error("SOTNLockSystem: door hook signature mismatch; hook not installed");
+				return false;
+			}
+
+			if (container[0] != 0xE8 || container[5] != 0x32 || container[6] != 0xC0) {
+				SKSE::log::error("SOTNLockSystem: container hook signature mismatch; hook not installed");
+				return false;
+			}
+
+			constexpr std::array<std::uint8_t, 15> kDoorReturnSignature{ 0x48, 0x8B, 0x9C, 0x24, 0xD0, 0x01, 0x00, 0x00, 0x48,
+				0x81, 0xC4, 0x80, 0x01, 0x00, 0x00 };
+
+			if (std::memcmp(reinterpret_cast<const void*>(a_doorReturn), kDoorReturnSignature.data(),
+					kDoorReturnSignature.size()) != 0) {
+				SKSE::log::error("SOTNLockSystem: door return signature mismatch; hook not installed");
+				return false;
+			}
+
+			return true;
+		}
+
+		bool InstallHooks()
+		{
+			const auto doorBase = REL::ID(kDoorOpenFunctionID).address();
+			const auto containerBase = REL::ID(kContainerOpenFunctionID).address();
+
+			const auto doorHook = doorBase + kDoorOpenHookOffset;
+			const auto doorReturn = doorBase + kDoorOpenReturnOffset;
+			const auto containerHook = containerBase + kContainerOpenHookOffset;
+
+			if (!VerifyHookSites(doorHook, doorReturn, containerHook)) {
+				return false;
+			}
+
+			const auto doorOriginalCall = GetRelCallTarget(doorHook);
+			const auto containerOriginalCall = GetRelCallTarget(containerHook);
+
+			if (!doorOriginalCall || !containerOriginalCall) {
+				SKSE::log::error("SOTNLockSystem: failed to resolve original activation call targets");
+				return false;
+			}
+
+			auto& trampoline = SKSE::GetTrampoline();
+			if (trampoline.empty()) {
+				SKSE::log::error(
+					"SOTNLockSystem: SKSE trampoline is not allocated. Reserve at least 1024 bytes in SKSEPlugin_Load.");
+				return false;
+			}
+
+			StubBuilder builder;
+
+			// Door: the original CALL return address is +5; handled activation
+			// replaces it with the game's existing epilogue at +0x65B.
+			const auto doorCode =
+				builder.Build(doorOriginalCall, doorReturn, reinterpret_cast<std::uintptr_t>(&ActivationHookHandler));
+
+			// Container: the original CALL return address is +5; handled activation
+			// skips both the CALL and the following XOR AL,AL, so it returns to +7.
+			const auto containerCode =
+				builder.Build(containerOriginalCall, containerHook + 7, reinterpret_cast<std::uintptr_t>(&ActivationHookHandler));
+
+			const auto requiredTrampolineBytes = doorCode.size() + containerCode.size() + 2 * 0x0E;
+			if (trampoline.free_size() < requiredTrampolineBytes) {
+				SKSE::log::error("SOTNLockSystem: trampoline has {} bytes free but {} are required", trampoline.free_size(),
+					requiredTrampolineBytes);
+				return false;
+			}
+
+			auto* doorStub = trampoline.allocate(doorCode.size());
+			auto* containerStub = trampoline.allocate(containerCode.size());
+
+			if (!doorStub || !containerStub) {
+				SKSE::log::error("SOTNLockSystem: failed to allocate hook stubs from SKSE trampoline");
+				return false;
+			}
+
+			std::memcpy(doorStub, doorCode.data(), doorCode.size());
+			std::memcpy(containerStub, containerCode.data(), containerCode.size());
+
+			// Preserve the original CALL's return address. The stubs either tail-jump
+			// to the original callee or replace that return address and RET to the
+			// exact skip destination for the selected activation path.
+			trampoline.write_call<5>(doorHook, reinterpret_cast<std::uintptr_t>(doorStub));
+			trampoline.write_call<5>(containerHook, reinterpret_cast<std::uintptr_t>(containerStub));
+
+			SKSE::log::info("SOTNLockSystem: hooks installed (door {:X}, container {:X})", doorHook, containerHook);
+
+			return true;
+		}
+
+		bool ResolveForms()
+		{
+			// Skyrim.esm Lockpick is form 0000000A. This avoids depending on
+			// an extra global pointer when CommonLib can resolve the actual form.
+			g_lockpick = RE::TESForm::LookupByID<RE::TESBoundObject>(0x0000000A);
+
+			g_skeletonKey = RE::TESForm::LookupByID<RE::TESBoundObject>(kSkeletonKeyFormID);
+			g_noviceLocksPerk = RE::TESForm::LookupByID<RE::BGSPerk>(kNoviceLocksPerkID);
+
+			if (!g_lockpick) {
+				SKSE::log::error("SOTNLockSystem: vanilla Lockpick form was not found");
+				return false;
+			}
+
+			if (!g_skeletonKey) {
+				SKSE::log::warn("SOTNLockSystem: Skeleton Key form was not found; ordinary lockpicking remains available");
+			}
+
+			if (!g_noviceLocksPerk) {
+				SKSE::log::warn("SOTNLockSystem: Novice Locks perk was not found; costs will use the no-perk multiplier");
+			}
+
+			std::fill(g_fakeMenu.begin(), g_fakeMenu.end(), std::byte{ 0 });
+			return true;
+		}
+	}
+
+	void Install()
+	{
+		if (g_installed) {
+			return;
+		}
+
+		const auto runtime = REL::Module::get().version();
+		if (runtime != REL::Version(1, 5, 97, 0)) {
+			SKSE::log::error("SOTNLockSystem: this build only supports Skyrim SE 1.5.97.0; detected {}", runtime.string());
+			return;
+		}
+
+		if (!ResolveForms()) {
+			return;
+		}
+
+		if (!InstallHooks()) {
+			return;
+		}
+
+		g_installed = true;
+		SKSE::log::info("SOTNLockSystem: initialized");
+	}
+}
+
 static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 {
 	if (!message) {
@@ -4191,7 +4089,7 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 
 	switch (message->type) {
 	case SKSE::MessagingInterface::kPostLoad:
-		SKSE::GetTaskInterface()->AddTask([] { RecalculateStats("POST LOAD"); });
+		SKSE::GetTaskInterface()->AddTask([] { SetBaseStats("POST LOAD"); });
 		SegmentedHud::LogInfo("Received SKSE kPostLoad; checking SegmentedHUD.dll.");
 		if (!SegmentedHud::InstallHook()) {
 			SegmentedHud::LogWarn(
@@ -4201,10 +4099,6 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 
 	case SKSE::MessagingInterface::kDataLoaded:
 
-		PrismaUICode::LoadHudSettings();
-		PrismaUICode::TryRegisterHudSettingsMenu();
-		PrismaUICode::InitializePrismaUI();
-
 		Event::Initialize();
 		VirtualHook::Initialize();
 		Hook::Initialize();
@@ -4212,21 +4106,23 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 		VirtualAmmo::Initialize();
 
 		NewGame::Initialize();
+
+		NoLockPicking::Install();
+
 		break;
 
 	case SKSE::MessagingInterface::kPreLoadGame:
-		PrismaUICode::g_playerWorldReady.store(false);
-		PrismaUICode::HideHUD();
+
 		break;
 
 	case SKSE::MessagingInterface::kPostLoadGame:
 
-		PrismaUICode::g_playerWorldReady.store(false);
+		CritChance::OnPostLoadGame();
+
 		break;
 
 	case SKSE::MessagingInterface::kNewGame:
 
-		PrismaUICode::g_playerWorldReady.store(false);
 		break;
 	}
 }
@@ -4244,12 +4140,13 @@ extern "C" DLLEXPORT bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_s
 	SKSE::Init(a_skse);
 	SKSE::AllocTrampoline(1 << 10);
 
+	CritChance::RegisterSerializer();
+
 	g_messaging->RegisterListener("SKSE", SKSEMessageHandler);
 
 	return true;
 }
 //reqs
 //sksemenuframework
-//prismaui
 //magelightui
 //segmented hud
