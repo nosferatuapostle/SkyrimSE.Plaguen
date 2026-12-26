@@ -77,7 +77,7 @@ namespace
 	};
 
 	template <typename T>
-	[[nodiscard]] T* Get(const Key& key) noexcept
+	[[nodiscard]] T* Lookup(const Key& key) noexcept
 	{
 		static_assert(std::is_base_of_v<RE::TESForm, T>, "T must inherit from RE::TESForm");
 
@@ -91,9 +91,9 @@ namespace
 	}
 
 	template <typename T>
-	[[nodiscard]] T* Get(RE::FormID localID, std::string_view plugin) noexcept
+	[[nodiscard]] T* LookupBy(RE::FormID localID, std::string_view plugin) noexcept
 	{
-		return Get<T>({ localID, plugin });
+		return Lookup<T>({ localID, plugin });
 	}
 }
 
@@ -129,14 +129,6 @@ namespace KEY
 		inline constexpr Key OrcVampire{ 0xa82b9, Plugin::kSkyrim };
 		inline constexpr Key RedguardVampire{ 0x88846, Plugin::kSkyrim };
 		inline constexpr Key WoodElfVampire{ 0x88884, Plugin::kSkyrim };
-
-		inline constexpr Key Draugr{ 0xD53, Plugin::kSkyrim };
-		inline constexpr Key Dragon{ 0x12E82, Plugin::kSkyrim };
-		inline constexpr Key BearBrown{ 0x131E7, Plugin::kSkyrim };
-		inline constexpr Key BearBlack{ 0x131E8, Plugin::kSkyrim };
-		inline constexpr Key BearSnow{ 0x131E9, Plugin::kSkyrim };
-		inline constexpr Key Chaurus{ 0x131EB, Plugin::kSkyrim };
-		inline constexpr Key Elk{ 0x131ED, Plugin::kSkyrim };
 	}
 
 	namespace MGEF
@@ -147,63 +139,24 @@ namespace KEY
 
 		inline constexpr Key ArmorHealth{ 0x1027, Plugin::kPlaguen };
 	}
+
+	namespace PERK
+	{
+		inline constexpr Key Tree1HFightingStance20{ 0x52D50, Plugin::kSkyrim };
+		inline constexpr Key Tree2HChampionsStance20{ 0x52D51, Plugin::kSkyrim };
+	}
+
+	namespace KYWD
+	{
+		inline constexpr Key WeapTypeDagger{ 0x1E713, Plugin::kSkyrim };
+		inline constexpr Key WeapTypeWarAxe{ 0x1E712, Plugin::kSkyrim };
+		inline constexpr Key WeapTypeMace{ 0x1E714, Plugin::kSkyrim };
+		inline constexpr Key WeapTypeSword{ 0x1E711, Plugin::kSkyrim };
+	}
 }
 
 namespace
 {
-	struct Stats
-	{
-		float hp{};
-		float mp{};
-		float st{};
-	};
-
-	struct RaceEntry
-	{
-		Key key;
-		Stats data;
-	};
-
-	constexpr RaceEntry kRaceTable[] = {
-		{ KEY::RACE::Argonian, { 4, 2, 5 } },
-		{ KEY::RACE::Breton, { 2, 5, 4 } },
-		{ KEY::RACE::DarkElf, { 3, 5, 5 } },
-		{ KEY::RACE::HighElf, { 2, 6, 3 } },
-		{ KEY::RACE::Imperial, { 3, 3, 5 } },
-		{ KEY::RACE::Khajiit, { 3, 2, 6 } },
-		{ KEY::RACE::Nord, { 4, 2, 5 } },
-		{ KEY::RACE::Orc, { 5, 1, 5 } },
-		{ KEY::RACE::Redguard, { 4, 2, 5 } },
-		{ KEY::RACE::WoodElf, { 2, 3, 4 } },
-
-		{ KEY::RACE::ArgonianVampire, { 5, 3, 6 } },
-		{ KEY::RACE::BretonVampire, { 3, 6, 5 } },
-		{ KEY::RACE::DarkElfVampire, { 4, 6, 6 } },
-		{ KEY::RACE::HighElfVampire, { 3, 7, 4 } },
-		{ KEY::RACE::ImperialVampire, { 4, 4, 6 } },
-		{ KEY::RACE::KhajiitVampire, { 4, 3, 7 } },
-		{ KEY::RACE::NordVampire, { 5, 3, 6 } },
-		{ KEY::RACE::OrcVampire, { 6, 2, 6 } },
-		{ KEY::RACE::RedguardVampire, { 5, 3, 6 } },
-		{ KEY::RACE::WoodElfVampire, { 3, 4, 5 } },
-
-		{ KEY::RACE::Draugr, { 5, 0, 6 } },
-		{ KEY::RACE::Dragon, { 20, 30, 50 } },
-	};
-
-	bool TryGetRaceStats(RE::TESRace* race, Stats& outData)
-	{
-		for (const auto& entry : kRaceTable) {
-			auto r = Get<RE::TESRace>(entry.key);
-			if (r == race) {
-				outData = entry.data;
-				return true;
-			}
-		}
-
-		return false;
-	}
-
 	void RecalculateEffectMagnitude(RE::Actor* actor, RE::EffectSetting* mgef, float newValue = 0.0f)
 	{
 		RE::ActiveEffect* existingEffect = nullptr;
@@ -240,19 +193,6 @@ namespace
 	void RecalculateArmorHealth(RE::Actor* actor, RE::EffectSetting* mgef)
 	{
 		RecalculateEffectMagnitude(actor, mgef, std::max(0.0f, actor->GetActorValueMax(RE::ActorValue::kDamageResist)));
-	}
-
-	Stats RecalculateStats(RE::Actor* actor)
-	{
-		Stats stats;
-
-		if (!TryGetRaceStats(actor->race, stats)) {
-			SKSE::log::warn("Unknown race 0x{:08X} - name: {}, race: {}", actor->race->formID, actor->GetDisplayFullName(),
-				actor->race->GetFullName());
-			return { 0.0, 0.0, 0.0 };
-		}
-
-		return stats;
 	}
 
 	void SetBaseStats(RE::Actor* actor, const std::string debugMessage = "")
@@ -293,7 +233,7 @@ namespace
 
 		actor->SetBaseActorValue(RE::ActorValue::kCriticalChance, 7.0f);
 
-		auto* armorMgef = Get<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
+		auto* armorMgef = Lookup<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
 		RecalculateArmorHealth(actor, armorMgef);
 
 		if (!debugMessage.empty()) {
@@ -549,7 +489,7 @@ namespace CritChance
 	{
 		auto* player = RE::PlayerCharacter::GetSingleton();
 
-		auto* warriorStone = Get<RE::EffectSetting>(KEY::MGEF::WarriorStone);
+		auto* warriorStone = Lookup<RE::EffectSetting>(KEY::MGEF::WarriorStone);
 
 		if (!player->HasMagicEffect(warriorStone)) {
 			return;
@@ -573,7 +513,7 @@ namespace CritChance
 			return;
 		}
 
-		auto* warriorStone = Get<RE::EffectSetting>(KEY::MGEF::WarriorStone);
+		auto* warriorStone = Lookup<RE::EffectSetting>(KEY::MGEF::WarriorStone);
 
 		if (!player->HasMagicEffect(warriorStone)) {
 			Reset();
@@ -620,6 +560,66 @@ namespace AVG
 				continue;
 
 			SetBaseStats(actor.get(), "CellFullyLoaded +2");
+		}
+	}
+}
+
+namespace
+{
+	void HideQuiver(RE::ActorHandle a_handle, int a_framesLeft)
+	{
+		auto actor = a_handle.get();
+		if (!actor || actor->IsPlayerRef()) {
+			return;
+		}
+
+		if (auto biped = actor->GetBiped()) {
+			auto& quiver = biped->objects[RE::BIPED_OBJECT::kQuiver].partClone;
+			if (quiver) {
+				quiver->flags.set(RE::NiAVObject::Flag::kHidden);
+			}
+		}
+
+		if (a_framesLeft > 0) {
+			SKSE::GetTaskInterface()->AddTask([a_handle, a_framesLeft]() { HideQuiver(a_handle, a_framesLeft - 1); });
+		}
+	}
+
+	void HideNpcQuiver(RE::Actor* a_actor)
+	{
+		if (!a_actor || a_actor->IsPlayerRef()) {
+			return;
+		}
+
+		const auto process = reinterpret_cast<std::uintptr_t>(a_actor->currentProcess);
+		if (process < 0x10000) {
+			return;
+		}
+
+		bool hasRangedWeapon = false;
+		for (const bool leftHand : { false, true }) {
+			auto* equipped = a_actor->GetEquippedObject(leftHand);
+			auto* weapon = equipped ? equipped->As<RE::TESObjectWEAP>() : nullptr;
+			if (weapon) {
+				const auto type = weapon->GetWeaponType();
+				if (type == RE::WEAPON_TYPE::kBow || type == RE::WEAPON_TYPE::kCrossbow) {
+					hasRangedWeapon = true;
+					break;
+				}
+			}
+		}
+		if (!hasRangedWeapon) {
+			return;
+		}
+
+		auto biped = a_actor->GetBiped();
+		if (!biped) {
+			return;
+		}
+
+		auto& quiver = biped->objects[RE::BIPED_OBJECT::kQuiver].partClone;
+		if (quiver && !quiver->flags.any(RE::NiAVObject::Flag::kHidden)) {
+			quiver->flags.set(RE::NiAVObject::Flag::kHidden);
 		}
 	}
 }
@@ -769,10 +769,67 @@ namespace Event
 		if (!mgef) {
 			return RE::BSEventNotifyControl::kContinue;
 		}
-		//const char* name = mgef->GetFullName() ? mgef->GetFullName() : "None";
-		//const char* editorID = mgef->GetFormEditorID() ? mgef->GetFormEditorID() : "None";
-		//auto formID = mgef->GetFormID();
-		//SKSE::log::info("MGEF -> Name: {} | EditorID: {} | FormID: 0x{:08X}", name, editorID, formID);
+		const char* name = mgef->GetFullName() ? mgef->GetFullName() : "None";
+		const char* editorID = mgef->GetFormEditorID() ? mgef->GetFormEditorID() : "None";
+		auto formID = mgef->GetFormID();
+		SKSE::log::info("MGEF -> Name: {} | EditorID: {} | FormID: 0x{:08X}", name, editorID, formID);
+
+		return RE::BSEventNotifyControl::kContinue;
+	}
+
+	RE::BSEventNotifyControl OnActiveEffectApplyRemove(const RE::TESActiveEffectApplyRemoveEvent* e, RE::BSTEventSource<RE::TESActiveEffectApplyRemoveEvent>*)
+	{
+		if (!e || !e->target) {
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		auto* target = e->target.get();
+		if (!target->IsPlayerRef()) {
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		auto* actor = target->As<RE::Actor>();
+		if (!actor) {
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		const auto id = e->activeEffectUniqueID;
+
+		RE::ActiveEffect* activeEffect{};
+		for (auto ae : *actor->GetActiveEffectList()) {
+			if (ae && ae->usUniqueID == id) {
+				activeEffect = ae;
+			}
+		}
+
+		if (!activeEffect)
+		{
+			SKSE::log::info("[OnActiveEffectApplyRemove] nullptr");
+			return RE::BSEventNotifyControl::kContinue;
+		}
+
+		if (e->isApplied) {
+			if (!activeEffect || !activeEffect->effect || !activeEffect->effect->baseEffect) {
+				return RE::BSEventNotifyControl::kContinue;
+			}
+
+			auto* mgef = activeEffect->effect->baseEffect;
+			const char* name = mgef->GetFullName() ? mgef->GetFullName() : "None";
+			const char* editorID = mgef->GetFormEditorID() ? mgef->GetFormEditorID() : "None";
+			auto formID = mgef->GetFormID();
+
+			SKSE::log::info("[OnActiveEffectApplyRemove] APPLIED -> {} | {} | 0x{:08X}", name, editorID, formID);
+
+		} else {
+
+			auto* mgef = activeEffect->effect->baseEffect;
+			const char* name = mgef->GetFullName() ? mgef->GetFullName() : "None";
+			const char* editorID = mgef->GetFormEditorID() ? mgef->GetFormEditorID() : "None";
+			auto formID = mgef->GetFormID();
+
+			SKSE::log::info("[OnActiveEffectApplyRemove] REMOVED -> {} | {} | 0x{:08X}", name, editorID, formID);
+
+		}
 
 		return RE::BSEventNotifyControl::kContinue;
 	}
@@ -793,8 +850,19 @@ namespace Event
 
 		auto a = e->actor.get()->As<RE::Actor>();
 
+		if (e->equipped)
+		{
+			if (!a->IsPlayerRef()) {
+				auto* base = RE::TESForm::LookupByID(e->baseObject);
+				if (a && base && base->Is(RE::FormType::Ammo)) {
+					const auto handle = a->GetHandle();
+					SKSE::GetTaskInterface()->AddTask([handle]() { HideQuiver(handle, 30); });
+				}
+			}
+		}
+
 		SKSE::GetTaskInterface()->AddTask([actor = a]() {
-			auto* armorMgef = Get<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
+			auto* armorMgef = Lookup<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
 			RecalculateArmorHealth(actor, armorMgef);
 		});
 
@@ -878,6 +946,7 @@ namespace Event
 		EventSink::Register(OnSwitchRaceComplete);
 		EventSink::Register(OnActorAction);
 		EventSink::Register(OnMagicEffectApply);
+		EventSink::Register(OnActiveEffectApplyRemove);
 		EventSink::Register(OnContainerChanged);
 		EventSink::Register(OnEquip);
 		EventSink::Register(OnHit);
@@ -942,6 +1011,7 @@ namespace VirtualHook
 		static void thunk(RE::Actor *a, float dt)
 		{
 			func(a, dt);
+			//HideNpcQuiver(a);
 		}
 
 		static inline REL::Relocation<decltype(thunk)> func;
@@ -1359,11 +1429,14 @@ namespace Hook
 			auto a = skyrim_cast<RE::Actor*>(avo);
 
 			float equipCost = a->equippedWeight * 0.4f;
-			float regularCost = 4.0f + equipCost * 0.4f;
+			float costMult = 1.0f;
+
+			float regularCost = (4.0f + equipCost * 0.5f) * costMult;
+			float powerCost = (18.0f + equipCost) * costMult;
 			
 			if (attack->data.flags.any(RE::AttackData::AttackFlag::kPowerAttack))
 			{
-				return 18.0f + equipCost;
+				return powerCost;
 			}
 			else if (auto currentSt = a->GetActorValue(RE::ActorValue::kStamina); currentSt < regularCost) {
 				return currentSt;
@@ -2777,7 +2850,7 @@ namespace VirtualAmmo
 							if (g_visualArrowLogCount.fetch_add(1, std::memory_order_relaxed) < 8) {
 								SKSE::log::info(
 									"VirtualAmmo: queued visual Arrow:0 actor={:08X}, AMMO={:08X}, source={}, modelRoot={}, "
-								    "attachNode={}",
+									"attachNode={}",
 									a_actor->GetFormID(), ammo->GetFormID(), arrowSource, modelRoot != nullptr,
 									attachNode != nullptr);
 							}
@@ -2788,7 +2861,7 @@ namespace VirtualAmmo
 					if (g_visualArrowLogCount.fetch_add(1, std::memory_order_relaxed) < 8) {
 						SKSE::log::warn(
 							"VirtualAmmo: visual Arrow:0 not queued actor={:08X}, AMMO={:08X}, processAmmoEntry={}, "
-						    "modelRoot={}, attachNode={}, arrowNode={}, fixedStrings={}, taskQueue={}",
+							"modelRoot={}, attachNode={}, arrowNode={}, fixedStrings={}, taskQueue={}",
 							a_actor->GetFormID(), ammo->GetFormID(), HasCurrentAmmoEntry(process), modelRoot != nullptr,
 							attachNode != nullptr, arrowNode != nullptr, fixedStrings != nullptr, taskQueue != nullptr);
 					}
@@ -2891,6 +2964,17 @@ namespace VirtualAmmo
 		}
 	}
 
+	void DisableProjectilePickup()
+	{
+		for (const auto& byKind : g_ammoCatalog) {
+			for (auto* ammo : byKind) {
+				if (ammo && ammo->data.projectile) {
+					ammo->data.projectile->data.flags.reset(RE::BGSProjectileData::BGSProjectileFlags::kCanPickUp);
+				}
+			}
+		}
+	}
+
 	void Initialize()
 	{
 		if (g_initialized) {
@@ -2899,6 +2983,7 @@ namespace VirtualAmmo
 
 		BuildAmmoCatalog();
 		TransferAmmoDamageToWeapons();
+		DisableProjectilePickup();
 
 		if (!g_hooksInstalled) {
 			try {
@@ -3646,14 +3731,31 @@ namespace NoLockPicking
 
 		bool HasSkeletonKey(RE::PlayerCharacter* a_player) { return g_skeletonKey && GetItemCount(a_player, g_skeletonKey) > 0; }
 
-		std::int32_t CalculatePickCost(std::int32_t a_lockRank, std::int32_t a_skill, bool a_hasNovicePerk)
+		struct PickCostRange
+		{
+			std::int32_t minimum;
+			std::int32_t maximum;
+		};
+
+		PickCostRange CalculatePickCostRange(std::int32_t a_lockRank, std::int32_t a_skill, bool a_hasNovicePerk)
 		{
 			if (a_lockRank < 0 || a_lockRank >= static_cast<std::int32_t>(kBasePickCosts.size())) {
-				return -1;
+				return { -1, -1 };
 			}
 
-			const std::int32_t multiplier = a_hasNovicePerk ? 1 : 2;
-			return std::max(0, kBasePickCosts[static_cast<std::size_t>(a_lockRank)] * multiplier - a_skill);
+			const auto baseCost = kBasePickCosts[static_cast<std::size_t>(a_lockRank)];
+			//const auto minimum = a_hasNovicePerk ? 0 : std::max(0, baseCost - a_skill);
+			const auto minimum = 0;
+			const auto maximum = std::max(0, (a_hasNovicePerk ? baseCost : baseCost * 2) - a_skill);
+
+			return { minimum, maximum };
+		}
+
+		std::int32_t RollPickCost(const PickCostRange& a_range)
+		{
+			static thread_local std::mt19937 generator{ std::random_device{}() };
+			std::uniform_int_distribution<std::int32_t> distribution(a_range.minimum, a_range.maximum);
+			return distribution(generator);
 		}
 
 		struct UnlockingGuard
@@ -3737,37 +3839,56 @@ namespace NoLockPicking
 			}
 
 			const bool hasSkeletonKey = HasSkeletonKey(player);
-			std::int32_t requiredPicks = 0;
+
+			float expForConsumed = 0.0f;
+			float expForUnlock = 0.0f;
+			const float expMult = 0.2f;
 
 			if (!hasSkeletonKey) {
 				const auto skill = GetLockpickingSkill(a_actor);
 				const bool hasNovicePerk = HasNoviceLocksPerk(a_actor);
-				const auto pickCost = CalculatePickCost(lockRank, skill, hasNovicePerk);
+				const auto costRange = CalculatePickCostRange(lockRank, skill, hasNovicePerk);
 
-				if (pickCost < 0) {
+				if (costRange.minimum < 0 || costRange.maximum < costRange.minimum) {
 					Report("This lock cannot be picked.");
 					return HookDecision::kBlockVanilla;
 				}
 
-				// A zero-cost ordinary pick still requires one lockpick in inventory,
-				// but does not consume it. The Skeleton Key bypasses this check entirely.
-				requiredPicks = pickCost > 0 ? pickCost : 1;
-
 				const auto availablePicks = GetItemCount(player, g_lockpick);
-				SKSE::log::info("SOTNLockSystem: ref={:08X}, rank={}, skill={}, novicePerk={}, cost={}, available={}",
-					a_object->GetFormID(), lockRank, skill, hasNovicePerk, pickCost, availablePicks);
-
-				if (availablePicks < requiredPicks) {
+				// At least one lockpick is required to attempt picking, even when the
+				// rolled cost is zero. The Skeleton Key bypasses this requirement.
+				if (availablePicks <= 0) {
 					Report("You do not have enough lockpicks.");
-					SKSE::log::info("SOTNLockSystem: refused ref={:08X}; required {}, available {}", a_object->GetFormID(),
-						requiredPicks, availablePicks);
+					SKSE::log::info("SOTNLockSystem: refused ref={:08X}; no lockpicks in inventory", a_object->GetFormID());
 					return HookDecision::kBlockVanilla;
 				}
 
-				if (pickCost > 0) {
-					player->RemoveItem(g_lockpick, pickCost, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+				const auto rolledCost = RollPickCost(costRange);
+				const bool hasEnoughPicks = availablePicks >= rolledCost;
+				const auto picksToConsume = hasEnoughPicks ? rolledCost : availablePicks;
 
+				expForConsumed = static_cast<float>(picksToConsume) * expMult;
+				expForUnlock = static_cast<float>(costRange.maximum) * expMult;
+
+				SKSE::log::info(
+					"SOTNLockSystem: ref={:08X}, rank={}, skill={}, novicePerk={}, range={}..{}, rolled={}, available={}, "
+				    "consumed={}",
+					a_object->GetFormID(), lockRank, skill, hasNovicePerk, costRange.minimum, costRange.maximum, rolledCost,
+					availablePicks, picksToConsume);
+
+				if (picksToConsume > 0) {
+					player->RemoveItem(g_lockpick, picksToConsume, RE::ITEM_REMOVE_REASON::kRemove, nullptr, nullptr);
+					player->AddSkillExperience(RE::ActorValue::kLockpicking, expForConsumed);
 					PlayGameSound(kPickBreakSoundGlobalID);
+				}
+
+				if (!hasEnoughPicks) {
+					// The attempt fails: every remaining lockpick is consumed, but the
+					// target stays locked because UnlockThroughGame is not called.
+					Report("Your lockpicks break.");
+					SKSE::log::info("SOTNLockSystem: failed ref={:08X}; rolled cost {}, only {} lockpicks available",
+						a_object->GetFormID(), rolledCost, availablePicks);
+					return HookDecision::kBlockVanilla;
 				}
 			} else {
 				SKSE::log::info("SOTNLockSystem: Skeleton Key used on {:08X}", a_object->GetFormID());
@@ -3778,6 +3899,7 @@ namespace NoLockPicking
 			const bool unlocked = UnlockThroughGame(a_object, lockRank);
 			if (unlocked) {
 				SKSE::log::info("SOTNLockSystem: unlocked ref={:08X}", a_object->GetFormID());
+				player->AddSkillExperience(RE::ActorValue::kLockpicking, expForUnlock);
 			} else {
 				SKSE::log::error("SOTNLockSystem: ActualUnlock returned but ref {:08X} is still locked", a_object->GetFormID());
 			}
@@ -4081,6 +4203,112 @@ namespace NoLockPicking
 	}
 }
 
+namespace QuiverHider
+{
+	constexpr std::size_t kDrawStateSlot = 0xB4;  // Skyrim SE 1.5.97
+
+	void HideNode(RE::NiAVObject* a_node)
+	{
+		if (!a_node) {
+			return;
+		}
+
+		a_node->SetAppCulled(true);
+
+		const auto parent = a_node->parent;
+		if (!parent) {
+			return;
+		}
+
+		const auto& scbName = RE::FixedStrings::GetSingleton()->scb;
+
+		for (const auto& child : parent->children) {
+			if (child && child.get() != a_node && child->name == scbName) {
+				child->SetAppCulled(true);
+			}
+		}
+	}
+
+	void Hide(RE::Actor* a_actor)
+	{
+		if (!a_actor) {
+			return;
+		}
+
+		const auto& biped = a_actor->GetBiped(false);
+		if (biped) {
+			HideNode(biped->objects[RE::BIPED_OBJECT::kQuiver].partClone.get());
+		}
+
+		if (a_actor->IsPlayerRef()) {
+			const auto& firstPerson = a_actor->GetBiped(true);
+			if (firstPerson) {
+				HideNode(firstPerson->objects[RE::BIPED_OBJECT::kQuiver].partClone.get());
+			}
+		}
+	}
+
+	struct WeaponPartAttached
+	{
+		static void Thunk(RE::NiNode* a_root, RE::NiAVObject* a_part, RE::NiAVObject* a_prnSource,
+			RE::BSTSmartPointer<RE::BipedAnim>* a_biped, std::int32_t a_slotIndex)
+		{
+			original(a_root, a_part, a_prnSource, a_biped, a_slotIndex);
+
+			if (a_part && a_slotIndex == static_cast<std::int32_t>(RE::BIPED_OBJECT::kQuiver)) {
+				HideNode(a_part);
+			}
+		}
+
+		static inline REL::Relocation<decltype(Thunk)> original;
+	};
+
+	template <class Tag>
+	struct DrawStateChanged
+	{
+		static void Thunk(RE::Actor* a_actor, RE::TESForm* a_weapon, bool a_drawn, bool a_leftHand)
+		{
+			original(a_actor, a_weapon, a_drawn, a_leftHand);
+
+			Hide(a_actor);
+		}
+
+		static inline REL::Relocation<decltype(Thunk)> original;
+	};
+
+	struct ActorTag
+	{};
+	struct CharacterTag
+	{};
+	struct PlayerTag
+	{};
+
+	void Install()
+	{
+		// Weapon part attach:
+		// SE 1.5.97: function ID 15526, call offset 0x340.
+		REL::Relocation<std::uintptr_t> attachSite{ REL::ID(15526), 0x340 };
+
+		WeaponPartAttached::original = SKSE::GetTrampoline().write_call<5>(attachSite.address(), WeaponPartAttached::Thunk);
+
+		// Actor draw state.
+		REL::Relocation<std::uintptr_t> actorVTable{ RE::VTABLE_Actor[0] };
+
+		DrawStateChanged<ActorTag>::original = actorVTable.write_vfunc(kDrawStateSlot, DrawStateChanged<ActorTag>::Thunk);
+
+		// Character draw state.
+		REL::Relocation<std::uintptr_t> characterVTable{ RE::VTABLE_Character[0] };
+
+		DrawStateChanged<CharacterTag>::original =
+			characterVTable.write_vfunc(kDrawStateSlot, DrawStateChanged<CharacterTag>::Thunk);
+
+		// Player draw state.
+		REL::Relocation<std::uintptr_t> playerVTable{ RE::VTABLE_PlayerCharacter[0] };
+
+		DrawStateChanged<PlayerTag>::original = playerVTable.write_vfunc(kDrawStateSlot, DrawStateChanged<PlayerTag>::Thunk);
+	}
+}
+
 static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 {
 	if (!message) {
@@ -4108,6 +4336,8 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 		NewGame::Initialize();
 
 		NoLockPicking::Install();
+
+		QuiverHider::Install();
 
 		break;
 
