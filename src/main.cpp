@@ -91,7 +91,7 @@ namespace
 	}
 
 	template <typename T>
-	[[nodiscard]] T* LookupBy(RE::FormID localID, std::string_view plugin) noexcept
+	[[nodiscard]] T* Lookup(RE::FormID localID, std::string_view plugin) noexcept
 	{
 		return Lookup<T>({ localID, plugin });
 	}
@@ -137,13 +137,15 @@ namespace KEY
 		inline constexpr Key MageStone{ 0xE5F48, Plugin::kSkyrim };
 		inline constexpr Key ThiefStone{ 0xE5F44, Plugin::kSkyrim };
 
-		inline constexpr Key ArmorHealth{ 0x1027, Plugin::kPlaguen };
+		inline constexpr Key ActorBase{ 0x1041, Plugin::kPlaguen };
 	}
 
 	namespace PERK
 	{
 		inline constexpr Key Tree1HFightingStance20{ 0x52D50, Plugin::kSkyrim };
 		inline constexpr Key Tree2HChampionsStance20{ 0x52D51, Plugin::kSkyrim };
+		inline constexpr Key TreeLPKey100{ 0x58209, Plugin::kSkyrim };
+		inline constexpr Key TreeLPImpossible80{ 0x58208, Plugin::kSkyrim };
 	}
 
 	namespace KYWD
@@ -157,10 +159,14 @@ namespace KEY
 
 namespace
 {
-	void RecalculateEffectMagnitude(RE::Actor* actor, RE::EffectSetting* mgef, float newValue = 0.0f)
+	void ConvertArmorToHealth(RE::Actor* actor)
 	{
 		RE::ActiveEffect* existingEffect = nullptr;
 
+		auto* mgef = Lookup<RE::EffectSetting>(KEY::MGEF::ActorBase);
+		
+		const float newValue = std::max(0.0f, actor->GetActorValueMax(RE::ActorValue::kDamageResist));
+		
 		if (auto* effects = actor->GetActiveEffectList()) {
 			for (auto* effect : *effects) {
 				if (!effect || effect->GetBaseObject() != mgef || effect->flags.any(RE::ActiveEffect::Flag::kDispelled)) {
@@ -190,12 +196,7 @@ namespace
 		}
 	}
 
-	void RecalculateArmorHealth(RE::Actor* actor, RE::EffectSetting* mgef)
-	{
-		RecalculateEffectMagnitude(actor, mgef, std::max(0.0f, actor->GetActorValueMax(RE::ActorValue::kDamageResist)));
-	}
-
-	void SetBaseStats(RE::Actor* actor, const std::string debugMessage = "")
+	void SetBaseStats(RE::Actor* actor, std::string debugMessage = "")
 	{
 		auto race = actor->race;
 		auto level = actor->GetLevel();
@@ -231,10 +232,11 @@ namespace
 		actor->SetBaseActorValue(RE::ActorValue::kCarryWeight, race->data.baseCarryWeight + hp);
 		actor->SetBaseActorValue(RE::ActorValue::kUnarmedDamage, race->data.unarmedDamage + hp * 0.04f);
 
-		actor->SetBaseActorValue(RE::ActorValue::kCriticalChance, 7.0f);
+		//actor->SetBaseActorValue(RE::ActorValue::kCriticalChance, 7.0f);
 
-		auto* armorMgef = Lookup<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
-		RecalculateArmorHealth(actor, armorMgef);
+		ConvertArmorToHealth(actor);
+
+		debugMessage = "";
 
 		if (!debugMessage.empty()) {
 			SKSE::log::info("=======================================");
@@ -862,8 +864,7 @@ namespace Event
 		}
 
 		SKSE::GetTaskInterface()->AddTask([actor = a]() {
-			auto* armorMgef = Lookup<RE::EffectSetting>(KEY::MGEF::ArmorHealth);
-			RecalculateArmorHealth(actor, armorMgef);
+			ConvertArmorToHealth(actor);
 		});
 
 		//if (a->IsPlayerRef() || a->IsPlayerTeammate()) {
@@ -1025,11 +1026,11 @@ namespace VirtualHook
 		static RE::BSEventNotifyControl thunk(RE::BSTEventSink<RE::BSAnimationGraphEvent>* a_this,
 			const RE::BSAnimationGraphEvent* a_event, RE::BSTEventSource<RE::BSAnimationGraphEvent>* a_src)
 		{
-			if (a_event && a_event->holder && (a_event->tag == "weaponDraw" || a_event->tag == "BeginWeaponDraw")) {
-				if (auto* actor = const_cast<RE::TESObjectREFR*>(a_event->holder)->As<RE::Actor>()) {
-					SetBaseStats(actor, "ANIMATION GRAPH");
-				}
-			}
+			//if (a_event && a_event->holder && (a_event->tag == "weaponDraw" || a_event->tag == "BeginWeaponDraw")) {
+			//	if (auto* actor = const_cast<RE::TESObjectREFR*>(a_event->holder)->As<RE::Actor>()) {
+			//		SetBaseStats(actor, "ANIMATION GRAPH");
+			//	}
+			//}
 			return func(a_this, a_event, a_src);
 		}
 
@@ -3654,7 +3655,9 @@ namespace NoLockPicking
 
 		RE::TESBoundObject* g_lockpick = nullptr;
 		RE::TESBoundObject* g_skeletonKey = nullptr;
-		RE::BGSPerk* g_noviceLocksPerk = nullptr;
+		RE::BGSPerk* g_StartPerk = nullptr;
+
+		RE::BGSPerk* g_keyRequiredPerk = nullptr;
 
 		bool g_installed = false;
 
@@ -3726,7 +3729,12 @@ namespace NoLockPicking
 
 		bool HasNoviceLocksPerk(RE::Actor* a_actor)
 		{
-			return a_actor && g_noviceLocksPerk && a_actor->HasPerk(g_noviceLocksPerk);
+			return a_actor && g_StartPerk && a_actor->HasPerk(g_StartPerk);
+		}
+
+		bool HasKeyRequiredPerk(RE::Actor* a_actor)
+		{
+			return a_actor && g_keyRequiredPerk && a_actor->HasPerk(g_keyRequiredPerk);
 		}
 
 		bool HasSkeletonKey(RE::PlayerCharacter* a_player) { return g_skeletonKey && GetItemCount(a_player, g_skeletonKey) > 0; }
@@ -3823,15 +3831,26 @@ namespace NoLockPicking
 
 			const auto lockLevel = lockData->GetLockLevel(a_object);
 
-			// The original plugin calls these Impossible locks and refuses them
-			// unless its AllowPickKeyDoors setting is enabled. We keep that setting off.
-			if (lockLevel == RE::LOCK_LEVEL::kRequiresKey) {
+			const bool requiresKey = lockLevel == RE::LOCK_LEVEL::kRequiresKey;
+
+			if (requiresKey && !HasKeyRequiredPerk(a_actor)) {
 				Report("This lock requires a key.");
-				SKSE::log::info("SOTNLockSystem: blocked key-required lock {:08X}", a_object->GetFormID());
+				SKSE::log::info("SOTNLockSystem: key-required lock blocked {:08X}", a_object->GetFormID());
+
 				return HookDecision::kBlockVanilla;
 			}
 
-			const auto lockRank = static_cast<std::int32_t>(lockLevel);
+			const auto lockRank = static_cast<std::int32_t>(requiresKey ? RE::LOCK_LEVEL::kVeryHard : lockLevel);
+
+			// The original plugin calls these Impossible locks and refuses them
+			// unless its AllowPickKeyDoors setting is enabled. We keep that setting off.
+			//if (lockLevel == RE::LOCK_LEVEL::kRequiresKey) {
+			//	Report("This lock requires a key.");
+			//	SKSE::log::info("SOTNLockSystem: blocked key-required lock {:08X}", a_object->GetFormID());
+			//	return HookDecision::kBlockVanilla;
+			//}
+
+			//const auto lockRank = static_cast<std::int32_t>(lockLevel);
 			if (lockRank < 0 || lockRank >= static_cast<std::int32_t>(kBasePickCosts.size())) {
 				Report("This lock cannot be picked.");
 				SKSE::log::warn("SOTNLockSystem: unsupported lock rank {} on {:08X}", lockRank, a_object->GetFormID());
@@ -4158,7 +4177,9 @@ namespace NoLockPicking
 			g_lockpick = RE::TESForm::LookupByID<RE::TESBoundObject>(0x0000000A);
 
 			g_skeletonKey = RE::TESForm::LookupByID<RE::TESBoundObject>(kSkeletonKeyFormID);
-			g_noviceLocksPerk = RE::TESForm::LookupByID<RE::BGSPerk>(kNoviceLocksPerkID);
+			g_StartPerk = RE::TESForm::LookupByID<RE::BGSPerk>(kNoviceLocksPerkID);
+			
+			g_keyRequiredPerk = Lookup<RE::BGSPerk>(KEY::PERK::TreeLPKey100);
 
 			if (!g_lockpick) {
 				SKSE::log::error("SOTNLockSystem: vanilla Lockpick form was not found");
@@ -4169,8 +4190,12 @@ namespace NoLockPicking
 				SKSE::log::warn("SOTNLockSystem: Skeleton Key form was not found; ordinary lockpicking remains available");
 			}
 
-			if (!g_noviceLocksPerk) {
+			if (!g_StartPerk) {
 				SKSE::log::warn("SOTNLockSystem: Novice Locks perk was not found; costs will use the no-perk multiplier");
+			}
+
+			if (!g_keyRequiredPerk) {
+				SKSE::log::error("SOTNLockSystem: key-required perk not found!");
 			}
 
 			std::fill(g_fakeMenu.begin(), g_fakeMenu.end(), std::byte{ 0 });
@@ -4309,6 +4334,441 @@ namespace QuiverHider
 	}
 }
 
+namespace DragonClawBypass
+{
+	namespace
+	{
+		// Skyrim.esm base object IDs. The wheel records are the six vanilla sets
+		// used by the standard three-ring dragon-claw puzzle doors.
+		constexpr RE::FormID kPuzzleDoorBase01 = 0x0004E2B3;
+		constexpr RE::FormID kPuzzleDoorFX = 0x00052172;
+
+		constexpr std::array<RE::FormID, 18> kPuzzleWheelBases{ 0x0004E2B1, 0x0004E2B0, 0x0004E2AE, 0x00050553, 0x00050554,
+			0x00050555, 0x0005B35D, 0x0005B35C, 0x0005B35B, 0x00066B21, 0x00066B22, 0x00066B23, 0x0007122F, 0x00071231,
+			0x00071233, 0x000977E4, 0x000977E5, 0x000977E6 };
+
+		constexpr float kSearchRadius = 1024.0F;
+		constexpr float kSearchRadiusSquared = kSearchRadius * kSearchRadius;
+
+		RE::BGSPerk* g_perk = nullptr;
+		bool g_installed = false;
+
+		struct PuzzleParts
+		{
+			RE::TESObjectREFR* doorBase = nullptr;
+			RE::TESObjectREFR* doorFX = nullptr;
+			std::array<RE::TESObjectREFR*, 3> rings{};
+			std::size_t ringCount = 0;
+			float doorBaseDistanceSquared = kSearchRadiusSquared;
+			float fxDistanceSquared = kSearchRadiusSquared;
+			bool tooManyRings = false;
+		};
+
+		[[nodiscard]] bool IsWheelBase(RE::FormID a_formID) noexcept
+		{
+			return std::find(kPuzzleWheelBases.begin(), kPuzzleWheelBases.end(), a_formID) != kPuzzleWheelBases.end();
+		}
+
+		[[nodiscard]] bool IsActivatorReference(RE::TESObjectREFR* a_ref) noexcept
+		{
+			if (!a_ref) {
+				return false;
+			}
+
+			auto* base = a_ref->GetBaseObject();
+			return base && base->As<RE::TESObjectACTI>();
+		}
+
+		void InspectReference(RE::TESObjectREFR* a_ref, RE::TESObjectREFR* a_keyhole, const RE::NiPoint3& a_origin,
+			PuzzleParts& a_parts, std::unordered_set<RE::TESObjectREFR*>& a_seen)
+		{
+			if (!a_ref || a_ref == a_keyhole || !a_seen.insert(a_ref).second) {
+				return;
+			}
+
+			const float distanceSquared = a_origin.GetSquaredDistance(a_ref->GetPosition());
+			if (distanceSquared > kSearchRadiusSquared) {
+				return;
+			}
+
+			auto* base = a_ref->GetBaseObject();
+			if (!base) {
+				return;
+			}
+
+			const RE::FormID baseID = base->GetFormID();
+
+			if (baseID == kPuzzleDoorBase01 && distanceSquared < a_parts.doorBaseDistanceSquared) {
+				a_parts.doorBase = a_ref;
+				a_parts.doorBaseDistanceSquared = distanceSquared;
+				return;
+			}
+
+			if (baseID == kPuzzleDoorFX && distanceSquared < a_parts.fxDistanceSquared) {
+				a_parts.doorFX = a_ref;
+				a_parts.fxDistanceSquared = distanceSquared;
+				return;
+			}
+
+			// Vanilla ring references point their LinkedRef back to the keyhole.
+			// Matching both the wheel base and LinkedRef avoids confusing nearby
+			// puzzle objects with the rings belonging to this particular door.
+			if (IsWheelBase(baseID) && a_ref->GetLinkedRef(nullptr) == a_keyhole) {
+				if (a_parts.ringCount < a_parts.rings.size()) {
+					a_parts.rings[a_parts.ringCount++] = a_ref;
+				} else {
+					a_parts.tooManyRings = true;
+				}
+			}
+		}
+
+		[[nodiscard]] bool FindPuzzleParts(RE::TESObjectREFR* a_keyhole, PuzzleParts& a_parts)
+		{
+			if (!a_keyhole || !IsActivatorReference(a_keyhole)) {
+				return false;
+			}
+
+			auto* cell = a_keyhole->GetParentCell();
+			if (!cell) {
+				return false;
+			}
+
+			const auto origin = a_keyhole->GetPosition();
+			std::unordered_set<RE::TESObjectREFR*> seen;
+			seen.reserve(32);
+
+			// This walks the cell's loaded references. The explicit objectList pass
+			// also covers persistent references and is deduplicated by `seen`.
+			cell->ForEachReferenceInRange(origin, kSearchRadius, [&](RE::TESObjectREFR* a_ref) -> RE::BSContainer::ForEachResult {
+				InspectReference(a_ref, a_keyhole, origin, a_parts, seen);
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+
+			for (auto* ref : cell->objectList) {
+				InspectReference(ref, a_keyhole, origin, a_parts, seen);
+			}
+
+			return a_parts.doorBase != nullptr && a_parts.ringCount == a_parts.rings.size() && !a_parts.tooManyRings;
+		}
+
+		[[nodiscard]] bool HasLoadedPuzzle3D(RE::TESObjectREFR* a_keyhole, const PuzzleParts& a_parts) noexcept
+		{
+			if (!a_keyhole || !a_keyhole->Get3D() || !a_parts.doorBase || !a_parts.doorBase->Get3D()) {
+				return false;
+			}
+
+			return std::all_of(a_parts.rings.begin(), a_parts.rings.end(),
+				[](RE::TESObjectREFR* a_ring) { return a_ring && a_ring->Get3D(); });
+		}
+
+		[[nodiscard]] bool PlayOpenAnimations(RE::TESObjectREFR* a_keyhole, const PuzzleParts& a_parts)
+		{
+			if (!HasLoadedPuzzle3D(a_keyhole, a_parts)) {
+				return false;
+			}
+
+			// These are animation-graph events sent natively through
+			// IAnimationGraphManagerHolder::NotifyAnimationGraph.
+			// No ObjectReference.Activate, Papyrus call, or VM property access occurs.
+			static const RE::BSFixedString fxDoorOpen("FXDoorOpen");
+			static const RE::BSFixedString open("Open");
+
+			// Require the door's own graph to accept the event before suppressing
+			// the normal activation event. A missing/unready graph falls back to
+			// the ordinary game path instead of consuming the activation.
+			if (!a_parts.doorBase->NotifyAnimationGraph(open)) {
+				return false;
+			}
+
+			if (a_parts.doorFX && a_parts.doorFX->Get3D()) {
+				a_parts.doorFX->NotifyAnimationGraph(fxDoorOpen);
+			}
+
+			for (auto* ring : a_parts.rings) {
+				ring->NotifyAnimationGraph(open);
+			}
+
+			a_keyhole->NotifyAnimationGraph(open);
+			return true;
+		}
+
+		class DragonClawActivationSink final : public RE::BSTEventSink<RE::TESActivateEvent>
+		{
+		public:
+			RE::BSEventNotifyControl ProcessEvent(const RE::TESActivateEvent* a_event,
+				RE::BSTEventSource<RE::TESActivateEvent>*) override
+			{
+				if (!a_event || !g_perk) {
+					return RE::BSEventNotifyControl::kContinue;
+				}
+
+				auto* player = RE::PlayerCharacter::GetSingleton();
+				auto* activated = a_event->objectActivated.get();
+				auto* activator = a_event->actionRef.get();
+
+				if (!player || !activated || activator != player || !player->HasPerk(g_perk)) {
+					return RE::BSEventNotifyControl::kContinue;
+				}
+
+				PuzzleParts parts;
+				if (!FindPuzzleParts(activated, parts)) {
+					return RE::BSEventNotifyControl::kContinue;
+				}
+
+				if (!PlayOpenAnimations(activated, parts)) {
+					return RE::BSEventNotifyControl::kContinue;
+				}
+
+				SKSE::log::info("DragonClawBypass: opened keyhole {:08X} (door {:08X})", activated->GetFormID(),
+					parts.doorBase->GetFormID());
+
+				// Stop dispatch of this one TESActivateEvent after our native sink.
+				// The normal activation call continues, but later event sinks (including
+				// the Papyrus OnActivate listener) do not receive this event.
+				return RE::BSEventNotifyControl::kStop;
+			}
+		};
+
+		DragonClawActivationSink g_activationSink;
+	}
+
+	bool Install()
+	{
+		g_perk = Lookup<RE::BGSPerk>(KEY::PERK::TreeLPImpossible80);
+		if (!g_perk) {
+			SKSE::log::error("DragonClawBypass: perk pointer is null; hook not installed");
+			return false;
+		}
+
+		auto* eventHolder = RE::ScriptEventSourceHolder::GetSingleton();
+		if (!eventHolder) {
+			SKSE::log::error("DragonClawBypass: ScriptEventSourceHolder is unavailable");
+			return false;
+		}
+
+		eventHolder->GetEventSource<RE::TESActivateEvent>()->PrependEventSink(&g_activationSink);
+		g_installed = true;
+
+		SKSE::log::info("DragonClawBypass: native activation filter installed for perk {:08X}", g_perk->GetFormID());
+		return true;
+	}
+
+	void Uninstall()
+	{
+		if (!g_installed) {
+			g_perk = nullptr;
+			return;
+		}
+
+		if (auto* eventHolder = RE::ScriptEventSourceHolder::GetSingleton()) {
+			eventHolder->GetEventSource<RE::TESActivateEvent>()->RemoveEventSink(&g_activationSink);
+		}
+
+		g_perk = nullptr;
+		g_installed = false;
+		SKSE::log::info("DragonClawBypass: native activation filter removed");
+	}
+}
+
+namespace MagicSneakAttacks
+{
+	namespace
+	{
+		constexpr float kMissileMultiplier = 1.5f;
+		constexpr float kGrenadeMultiplier = 1.5f;
+		constexpr float kBeamMultiplier = 1.5f;
+		constexpr float kFlamesMultiplier = 1.5f;
+		constexpr float kConeMultiplier = 1.5f;
+		constexpr float kBarrierMultiplier = 1.5f;
+
+		constexpr float kSneakSkillXP = 2.5f;
+
+		float GetProjectileMultiplier(const RE::BGSProjectile* a_projectile)
+		{
+			if (!a_projectile) {
+				return 0.0f;
+			}
+
+			if (a_projectile->IsMissile()) {
+				return kMissileMultiplier;
+			}
+
+			if (a_projectile->IsGrenade()) {
+				return kGrenadeMultiplier;
+			}
+
+			if (a_projectile->IsBeam()) {
+				return kBeamMultiplier;
+			}
+
+			if (a_projectile->IsFlamethrower()) {
+				return kFlamesMultiplier;
+			}
+
+			if (a_projectile->IsCone()) {
+				return kConeMultiplier;
+			}
+
+			if (a_projectile->IsBarrier()) {
+				return kBarrierMultiplier;
+			}
+
+			return 0.0f;
+		}
+
+		float GetSneakAttackMultiplier(RE::Actor* a_attacker, RE::Actor* a_target, RE::MagicItem* a_spell,
+			const RE::BGSProjectile* a_projectile)
+		{
+			if (!a_attacker || !a_target || !a_spell || !a_projectile) {
+				return 0.0f;
+			}
+
+			if (!a_attacker->IsPlayerRef() || a_attacker == a_target || a_target->IsDead()) {
+				return 0.0f;
+			}
+
+			if (a_target->RequestDetectionLevel(a_attacker) > 0) {
+				return 0.0f;
+			}
+
+			if (a_spell->GetCastingType() == RE::MagicSystem::CastingType::kConstantEffect ||
+				a_spell->HasKeywordString("MagicNoSneakAttack")) {
+				return 0.0f;
+			}
+
+			return GetProjectileMultiplier(a_projectile);
+		}
+	}
+
+	// ============================================================
+	// MagicTarget::CheckAddEffect
+	// Applies the actual magic sneak attack damage multiplier.
+	// ============================================================
+
+	struct AdjustActiveEffect
+	{
+		static void thunk(RE::ActiveEffect* a_this, float a_power, bool a_onlyHostile)
+		{
+			func(a_this, a_power, a_onlyHostile);
+
+			if (!a_this) {
+				return;
+			}
+
+			const auto attacker = a_this->GetCasterActor();
+			const auto target = a_this->GetTargetActor();
+			const auto effect = a_this->GetBaseObject();
+			const auto spell = a_this->spell;
+
+			if (!attacker || !target || !effect || !spell) {
+				return;
+			}
+
+			if (!effect->IsHostile()) {
+				return;
+			}
+
+			const auto projectile = effect->data.projectileBase;
+
+			const float multiplier = GetSneakAttackMultiplier(attacker.get(), target, spell, projectile);
+
+			if (multiplier > 1.0f) {
+				a_this->magnitude *= multiplier;
+			}
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+	};
+
+	// ============================================================
+	// MagicTarget::AddTarget
+	// Marks the hit as a sneak attack and awards Sneak XP.
+	// No HUD notification, no notification sound,
+	// no CriticalHit::Event.
+	// ============================================================
+
+	
+	struct SendHitEvent
+	{
+		static void thunk(RE::BSTEventSource<RE::TESHitEvent>& a_source, RE::TESHitEvent& a_event)
+		{
+
+			using HitFlag = RE::TESHitEvent::Flag;
+
+			const auto aggressor = a_event.cause.get();
+			const auto target = a_event.target.get();
+
+			const auto source = RE::TESForm::LookupByID(a_event.source);
+
+			const auto projectile = RE::TESForm::LookupByID<RE::BGSProjectile>(a_event.projectile);
+
+			if (aggressor && target && source && projectile) {
+				const auto aggressorActor = aggressor->As<RE::Actor>();
+				const auto targetActor = target->As<RE::Actor>();
+
+				auto spell = source->As<RE::MagicItem>();
+
+				if (!spell) {
+					if (const auto weapon = source->As<RE::TESObjectWEAP>(); weapon && weapon->IsStaff()) {
+						spell = weapon->formEnchanting;
+					}
+				}
+
+				float multiplier = 0.0f;
+				int detectionLevel = -999;
+
+				if (aggressorActor && targetActor && spell) {
+					detectionLevel = static_cast<int>(targetActor->RequestDetectionLevel(aggressorActor));
+
+					multiplier = GetSneakAttackMultiplier(aggressorActor, targetActor, spell, projectile);
+				}
+
+				if (aggressorActor && targetActor && spell && spell->IsHostile()) {
+					if (multiplier > 1.0f) {
+						a_event.flags.set(HitFlag::kSneakAttack);
+
+						aggressorActor->UseSkill(RE::ActorValue::kSneak, kSneakSkillXP, spell);
+					}
+				}
+			}
+
+			func(a_source, a_event);
+		}
+
+		static inline REL::Relocation<decltype(thunk)> func;
+	};
+
+
+	// ============================================================
+	// Install hooks
+	// Target: Skyrim SE 1.5.97
+	// ============================================================
+
+	void Install()
+	{
+		static bool installed = false;
+
+		if (installed) {
+			return;
+		}
+
+		// MagicTarget::CheckAddEffect
+		REL::Relocation<std::uintptr_t> checkAddEffect{ RELOCATION_ID(33763, 34547), 0x4A3 };
+
+		// MagicTarget::AddTarget
+		REL::Relocation<std::uintptr_t> addTarget{ RELOCATION_ID(37832, 38786), 0x1C3 };
+
+		auto& trampoline = SKSE::GetTrampoline();
+
+		AdjustActiveEffect::func = trampoline.write_call<5>(checkAddEffect.address(), AdjustActiveEffect::thunk);
+
+		SendHitEvent::func = trampoline.write_call<5>(addTarget.address(), SendHitEvent::thunk);
+
+		installed = true;
+		SKSE::log::info("[MagicSneakAttacks]: Magic Sneak Attack hooks installed.");
+	}
+}
+
 static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 {
 	if (!message) {
@@ -4318,11 +4778,14 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 	switch (message->type) {
 	case SKSE::MessagingInterface::kPostLoad:
 		SKSE::GetTaskInterface()->AddTask([] { SetBaseStats("POST LOAD"); });
+		
 		SegmentedHud::LogInfo("Received SKSE kPostLoad; checking SegmentedHUD.dll.");
 		if (!SegmentedHud::InstallHook()) {
 			SegmentedHud::LogWarn(
 				"Segmented HUD compatibility hooks are inactive. The original HUD remains unmodified by this plugin.");
 		}
+
+		MagicSneakAttacks::Install();
 		break;
 
 	case SKSE::MessagingInterface::kDataLoaded:
@@ -4338,6 +4801,10 @@ static void SKSEMessageHandler(SKSE::MessagingInterface::Message* message)
 		NoLockPicking::Install();
 
 		QuiverHider::Install();
+
+		DragonClawBypass::Install();
+
+		//MagicSneakAttack::Install();
 
 		break;
 
